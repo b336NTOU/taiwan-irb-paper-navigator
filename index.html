@@ -1,0 +1,2153 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>研究倫理（IRB／REC）與論文投稿導航工具 | Taiwan IRB &amp; Paper Submission Navigator</title>
+<meta name="description" content="免費開源離線工具：臺灣研究倫理（IRB／REC）送審決策樹、CRediT 論文掛名判斷器、投稿前五關檢核表與學生常見迷思 FAQ。">
+<meta property="og:title" content="研究倫理（IRB／REC）與論文投稿導航工具 | Taiwan IRB & Paper Navigator">
+<meta property="og:description" content="互動式臺灣 IRB／REC 送審決策樹、跨校論文掛名（CRediT）檢核與投稿前五關清單，免費開源、純本機運作不傳雲端。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://irb.naihsuan.org">
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #475569;
+    --subtle: #94a3b8;
+    --border: #e2e8f0;
+    --navy: #1b2a4a;
+    --teal: #0f766e;
+    --teal-soft: #f0fdfa;
+    --teal-border: #99f6e4;
+    --blue: #1d4ed8;
+    --blue-soft: #eff6ff;
+    --blue-border: #bfdbfe;
+    --amber: #b45309;
+    --amber-soft: #fffbeb;
+    --amber-border: #fde68a;
+    --red: #b91c1c;
+    --red-soft: #fef2f2;
+    --red-border: #fecaca;
+    --green: #15803d;
+    --green-soft: #f0fdf4;
+    --green-border: #bbf7d0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Segoe UI", Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 24px 18px 64px;
+    line-height: 1.6;
+  }
+  .container { max-width: 1000px; margin: 0 auto; }
+
+  header {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px 26px 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 3px rgba(15,23,42,.05);
+  }
+  .header-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  h1 { margin: 0 0 4px; font-size: 22px; color: var(--navy); }
+  .subtitle { margin: 0; font-size: 13.5px; color: var(--muted); }
+
+  .lang-switch {
+    display: inline-flex;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    overflow: hidden;
+    background: #f8fafc;
+  }
+  .lang-switch button {
+    border: none;
+    background: transparent;
+    padding: 6px 12px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .lang-switch button.active {
+    background: var(--navy);
+    color: #fff;
+  }
+
+  .project-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid #f1f5f9;
+  }
+  .project-bar label { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+  select, input[type="text"] {
+    font-family: inherit;
+    font-size: 13px;
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--text);
+  }
+  select:focus, input[type="text"]:focus {
+    outline: 2px solid #99f6e4;
+    border-color: var(--teal);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 13px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    cursor: pointer;
+    transition: all .15s ease;
+  }
+  .btn:hover { background: #f8fafc; border-color: #cbd5e1; }
+  .btn-primary { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .btn-primary:hover { background: #115e59; border-color: #115e59; }
+  .btn-navy { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .btn-navy:hover { background: #263a66; }
+  .btn-danger { color: var(--red); border-color: var(--red-border); background: var(--red-soft); }
+  .btn-danger:hover { background: #fee2e2; }
+  .btn-sm { padding: 4px 9px; font-size: 12px; }
+
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+  .tab-btn {
+    flex: 1 1 180px;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 11px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    cursor: pointer;
+    transition: all .15s ease;
+    text-align: center;
+  }
+  .tab-btn:hover { background: #f8fafc; color: var(--text); }
+  .tab-btn.active {
+    background: var(--navy);
+    color: #fff;
+    border-color: var(--navy);
+    box-shadow: 0 2px 6px rgba(27,42,74,.18);
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 2px rgba(15,23,42,.03);
+  }
+  .card h2 {
+    margin: 0 0 12px;
+    font-size: 16.5px;
+    color: var(--navy);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .card h3 { margin: 14px 0 8px; font-size: 14.5px; color: var(--navy); }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+  }
+  .badge-teal { background: var(--teal-soft); color: var(--teal); border-color: var(--teal-border); }
+  .badge-blue { background: var(--blue-soft); color: var(--blue); border-color: var(--blue-border); }
+  .badge-amber { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-border); }
+  .badge-red { background: var(--red-soft); color: var(--red); border-color: var(--red-border); }
+  .badge-green { background: var(--green-soft); color: var(--green); border-color: var(--green-border); }
+  .badge-gray { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
+
+  .breadcrumbs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+  .crumb {
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .crumb:hover { border-color: var(--teal); color: var(--teal); }
+  .crumb strong { color: var(--text); }
+  .q-title { font-size: 18px; font-weight: 700; color: var(--navy); margin: 0 0 6px; }
+  .q-help { font-size: 13.5px; color: var(--muted); margin: 0 0 16px; }
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+  }
+  .opt-card {
+    text-align: left;
+    padding: 15px 16px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: #fff;
+    cursor: pointer;
+    transition: all .15s ease;
+    font-family: inherit;
+  }
+  .opt-card:hover {
+    border-color: var(--teal);
+    background: var(--teal-soft);
+    transform: translateY(-1px);
+  }
+  .opt-card .opt-label { display: block; font-size: 14.5px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+  .opt-card .opt-desc { display: block; font-size: 12.5px; color: var(--muted); }
+
+  .vuln-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .vuln-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 9px 11px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #f8fafc;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .vuln-item input { margin-top: 3px; accent-color: var(--red); }
+
+  .result-banner {
+    border-radius: 12px;
+    padding: 18px 20px;
+    border: 1.5px solid var(--teal-border);
+    background: var(--teal-soft);
+    margin-bottom: 16px;
+  }
+  .result-banner.amber { border-color: var(--amber-border); background: var(--amber-soft); }
+  .result-banner.red { border-color: var(--red-border); background: var(--red-soft); }
+  .result-banner.green { border-color: var(--green-border); background: var(--green-soft); }
+  .result-banner.blue { border-color: var(--blue-border); background: var(--blue-soft); }
+  .result-banner h3 { margin: 6px 0 6px; font-size: 19px; color: var(--navy); }
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    gap: 10px;
+    margin: 14px 0;
+  }
+  .meta-box { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+  .meta-box .k { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+  .meta-box .v { font-size: 13.5px; font-weight: 600; color: var(--text); margin-top: 3px; }
+
+  .alert {
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-size: 13px;
+    margin: 10px 0;
+    border: 1px solid;
+  }
+  .alert-warn { background: var(--amber-soft); border-color: var(--amber-border); color: #78350f; }
+  .alert-danger { background: var(--red-soft); border-color: var(--red-border); color: #7f1d1d; }
+  .alert-info { background: var(--blue-soft); border-color: var(--blue-border); color: #1e3a8a; }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+  th { background: #f8fafc; color: var(--navy); font-weight: 700; font-size: 12px; white-space: nowrap; }
+
+  .credit-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    font-size: 11.5px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .chip.on { background: var(--teal-soft); border-color: var(--teal); color: var(--teal); font-weight: 600; }
+
+  .progress-wrap { background: #e2e8f0; height: 10px; border-radius: 999px; overflow: hidden; margin-top: 8px; }
+  .progress-bar { height: 100%; background: var(--teal); width: 0%; transition: width .25s ease; }
+  .progress-label { font-size: 12.5px; color: var(--muted); margin-top: 6px; display: flex; justify-content: space-between; align-items: center; }
+  .task { display: flex; align-items: flex-start; gap: 11px; padding: 9px 8px; border-radius: 8px; }
+  .task:hover { background: #f8fafc; }
+  .task + .task { border-top: 1px solid #f1f5f9; }
+  .task input[type="checkbox"] { width: 17px; height: 17px; margin-top: 3px; cursor: pointer; accent-color: var(--teal); flex-shrink: 0; }
+  .task-title { font-weight: 600; font-size: 14px; cursor: pointer; display: block; }
+  .task-desc { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .task.checked .task-title { text-decoration: line-through; color: var(--subtle); }
+  .task.checked .task-desc { color: #cbd5e1; }
+
+  .faq-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 12px;
+  }
+  .faq-card {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 15px;
+  }
+  .faq-card .q { font-weight: 700; font-size: 13.5px; color: var(--navy); margin-bottom: 5px; }
+  .faq-card .a { font-size: 12.8px; color: var(--muted); }
+
+  .snippet-box {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 13px;
+    white-space: pre-wrap;
+    color: var(--text);
+  }
+  a { color: #0369a1; text-decoration: none; font-weight: 500; }
+  a:hover { text-decoration: underline; }
+  ul.clean { margin: 6px 0 0; padding-left: 20px; }
+  ul.clean li { margin: 5px 0; font-size: 13.5px; }
+  .row-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--navy);
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 6px 20px rgba(15,23,42,.22);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s ease;
+    z-index: 999;
+  }
+  .toast.show { opacity: 1; }
+  .add-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+    padding: 12px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .add-form input[type="text"] { flex: 1 1 160px; }
+  details summary { cursor: pointer; font-weight: 600; font-size: 13.5px; color: var(--navy); padding: 4px 0; }
+  pre.tree-ascii {
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 14px 16px;
+    border-radius: 10px;
+    overflow-x: auto;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  footer {
+    margin-top: 26px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    font-size: 12.2px;
+    color: var(--muted);
+  }
+  footer .attr { margin-top: 6px; font-weight: 500; color: var(--navy); }
+  .print-only { display: none; }
+
+  /* Clean Print / Save-as-PDF Stylesheet for Advisor Sign-Off */
+  @media print {
+    body { background: #fff; padding: 0; font-size: 11.5pt; }
+    .container { max-width: 100%; }
+    .no-print, .tabs, .project-bar, .add-form, .btn, .lang-switch, .toast, #treeMapCard, #outreachCard, #tab-reference { display: none !important; }
+    .tab-panel { display: block !important; }
+    #tab-reference { display: none !important; }
+    .print-only { display: block !important; }
+    header, .card {
+      box-shadow: none;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      break-inside: avoid;
+    }
+    .chip:not(.on) { display: none; }
+    .chip.on { border: 1px solid #0f766e; background: #f0fdfa; }
+    .del-col { display: none; }
+    .signoff-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px dashed #94a3b8;
+      font-size: 11pt;
+    }
+    .sign-line { border-bottom: 1px solid #334155; height: 28px; margin-top: 6px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="header-top">
+      <div>
+        <h1 id="appTitle"></h1>
+        <p class="subtitle" id="appSubtitle"></p>
+      </div>
+      <div class="row-actions no-print">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button id="langZh" onclick="setLang('zh')">繁體中文</button>
+          <button id="langEn" onclick="setLang('en')">English</button>
+        </div>
+        <button class="btn" id="btnPrint" onclick="printPlan()"></button>
+        <button class="btn btn-primary" id="btnExport" onclick="exportSummary()"></button>
+      </div>
+    </div>
+    <div class="print-only" id="printMeta" style="font-size:12px;color:#334155;margin-top:6px;"></div>
+    <div class="project-bar no-print">
+      <label for="projectSelect" id="lblProject"></label>
+      <select id="projectSelect" onchange="switchProject(this.value)"></select>
+      <button class="btn btn-sm" id="btnNewProj" onclick="addProject()"></button>
+      <button class="btn btn-sm" id="btnRenameProj" onclick="renameProject()"></button>
+      <button class="btn btn-sm btn-danger" id="btnDelProj" onclick="deleteProject()"></button>
+      <span id="saveStatus" style="margin-left:auto;font-size:12px;color:var(--muted);"></span>
+    </div>
+  </header>
+
+  <nav class="tabs no-print" role="tablist">
+    <button class="tab-btn active" data-tab="irb" id="tabBtnIrb" onclick="switchTab('irb')"></button>
+    <button class="tab-btn" data-tab="authorship" id="tabBtnAuth" onclick="switchTab('authorship')"></button>
+    <button class="tab-btn" data-tab="checklist" id="tabBtnCheck" onclick="switchTab('checklist')"></button>
+    <button class="tab-btn" data-tab="reference" id="tabBtnRef" onclick="switchTab('reference')"></button>
+  </nav>
+
+  <!-- TAB 1: IRB / REC DECISION TREE -->
+  <section id="tab-irb" class="tab-panel active">
+    <div class="card">
+      <h2>
+        <span id="wizHeading"></span>
+        <button class="btn btn-sm no-print" id="btnRestartWiz" onclick="resetWizard()"></button>
+      </h2>
+      <div id="wizardBreadcrumbs" class="breadcrumbs"></div>
+      <div id="wizardStage"></div>
+    </div>
+
+    <div class="card" id="treeMapCard">
+      <details>
+        <summary id="treeMapSummary"></summary>
+        <pre class="tree-ascii" id="treeMapPre"></pre>
+      </details>
+    </div>
+  </section>
+
+  <!-- TAB 2: AUTHORSHIP & OUTREACH -->
+  <section id="tab-authorship" class="tab-panel">
+    <div class="card">
+      <h2>
+        <span id="authHeading"></span>
+        <button class="btn btn-sm no-print" id="btnLoadSample" onclick="loadSampleTeam()"></button>
+      </h2>
+      <p id="authIntro" class="no-print" style="font-size:13px;color:var(--muted);margin-top:0;"></p>
+
+      <div class="add-form no-print">
+        <input type="text" id="newName">
+        <input type="text" id="newAffil">
+        <select id="newGroup"></select>
+        <button class="btn btn-primary" id="btnAddPerson" onclick="addContributor()"></button>
+      </div>
+
+      <div id="authorshipWarnings"></div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr id="authTableHead"></tr>
+          </thead>
+          <tbody id="contributorBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card" id="outreachCard"></div>
+  </section>
+
+  <!-- TAB 3: 5-GATE CHECKLIST -->
+  <section id="tab-checklist" class="tab-panel">
+    <div class="card">
+      <h2>
+        <span id="checkHeading"></span>
+        <button class="btn btn-sm no-print" id="btnResetCheck" onclick="resetChecklist()"></button>
+      </h2>
+      <div class="progress-wrap"><div class="progress-bar" id="checkBar"></div></div>
+      <div class="progress-label">
+        <span id="checkCount"></span>
+        <span id="checkHint" class="no-print" style="font-size:12px;"></span>
+      </div>
+    </div>
+    <div id="checklistContainer"></div>
+
+    <div class="card print-only" id="printSignoff"></div>
+  </section>
+
+  <!-- TAB 4: REFERENCE & STUDENT FAQ -->
+  <section id="tab-reference" class="tab-panel"></section>
+
+  <footer>
+    <div id="footerNote"></div>
+    <div class="attr" id="footerAttr"></div>
+  </footer>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const STORAGE_KEY = 'irb_paper_navigator_v2';
+
+const I18N = {
+  zh: {
+    title: '研究倫理（IRB／REC）與論文投稿導航工具',
+    subtitle: '臺灣大學生／研究生與跨校研究團隊適用：互動式 IRB／REC 送審決策樹、CRediT 論文掛名判斷、投稿前五關檢核表。',
+    printBtn: '列印／存成 PDF',
+    exportBtn: '複製 Markdown 摘要',
+    activeProject: '目前研究計畫：',
+    newProj: '+ 新增計畫',
+    renameProj: '重新命名',
+    delProj: '刪除',
+    savedLocal: '資料僅存於你的本機瀏覽器（不上傳雲端）',
+    tabIrb: '1. IRB／REC 決策樹',
+    tabAuth: '2. 論文掛名與跨團隊溝通',
+    tabCheck: '3. 投稿前五關檢核表',
+    tabRef: '4. 臺灣規範速查與學生 FAQ',
+    wizHeading: '互動式研究倫理（IRB／REC）送審判斷精靈',
+    restartWiz: '重新作答',
+    treeMapSummary: '展開完整決策樹總覽（一頁看懂所有分支）',
+    treeAscii: `研究是否涉及「人類研究參與者」或「可識別之個人資料」？
+├── 否（純自然／農藝感測器／合成數據／公開文獻）
+│   └──► 不需送審 IRB／REC → 於論文倫理聲明註明「不適用（Not applicable）」
+└── 是
+    ├── 分支 A：前瞻性研究（資料尚未蒐集 — 務必「未跑先審」！）
+    │   ├── 涉及醫療、臨床介入、人體檢體或醫院病歷？
+    │   │   ├── 是 ──► 送交「合作醫院／醫學大學 IRB」（預留 2–4 個月）
+    │   │   └── 否 ──► 送交「大學研究倫理委員會 REC」（本校 REC，或透過北／中／南區聯盟）
+    │   ├── 是否包含任何「易受傷害族群」？（未成年人、原住民*、孕婦、收容人、身心障礙、自己授課學生）
+    │   │   ├── 是 ──► 一般審查（Full Board）[2.5–4+ 個月；*原住民研究須另依原基法 §21]
+    │   │   └── 否
+    │   │       ├── 高於日常生活風險或涉及敏感隱私？ ──► 一般審查（Full Board）
+    │   │       ├── 公開場合非互動匿名觀察／一般教學評量？ ──► 免除審查（免審）[仍須送件拿證明！]
+    │   │       └── 一般訪談、問卷、錄音、UX 使用者測試？ ──► 簡易審查（Expedited）[1.5–2.5 個月]
+    │   └── 【誰當申請人？】學生不可擔任計畫主持人 → 由「指導教授」擔任 REC 計畫主持人，學生列為研究人員
+    │       （與國科會 NSTC 計畫團隊完全分開，絕不會更動任何補助計畫名單！）
+    │
+    └── 分支 B：現存／次級資料（資料先前已蒐集完成）
+        ├── 母計畫是否「已有」有效之 IRB／REC 編號？
+        │   ├── 是，且原同意書與範圍已涵蓋你的分析 ──► 直接引用母計畫 REC 編號！
+        │   └── 是，但需新增人員或 AI／次級分析項目 ──► 請母計畫 REC 主持人辦理「變更申請」
+        └── 否（母計畫無 REC 編號 — 鐵則：不可要求回溯／事後補審！）
+            ├── 接下來要進行「新的次級分析」（如新人工編碼／稽核）？
+            │   ├── 自己實驗室資料 ──► 由指導教授送審（先函詢是否適用「免審」）
+            │   └── 合作實驗室資料 ──► 由指導教授擔任 REC 主持人 + 請對方簽 1 頁「資料使用授權書」
+            └── 所有分析皆已完成（不再進行新的人類資料處理）
+                └──► 函詢 REC 是否可核發免審／非人體研究判定；或於論文透明揭露原知情同意＋零個資保護機制`,
+    authHeading: '跨實驗室貢獻者與 CRediT 掛名判斷器',
+    loadSample: '載入跨校合作範例',
+    authIntro: '把所有參與程式開發、研究方法、分析架構／黃金標準標註、訪談田野或校對的成員加進來。點擊 CRediT 貢獻標籤，系統會自動建議「共同作者 vs. 致謝欄」，並提醒常見的跨領域溝通地雷。',
+    namePlaceholder: '姓名（例：王小明／指導教授／合作研究助理）',
+    affilPlaceholder: '單位／實驗室（例：甲校實驗室／乙校合作團隊）',
+    addPerson: '+ 新增成員',
+    thPerson: '成員與單位',
+    thGroup: '角色定位',
+    thCredit: 'CRediT 實質貢獻（點擊切換）',
+    thRec: '掛名建議',
+    emptyTeam: '尚未新增成員。請在上方新增你自己、指導教授與合作夥伴，或點擊右上角「載入跨校合作範例」。',
+    checkHeading: '論文投稿前五關檢核表（從開案到投稿）',
+    resetCheck: '重設本計畫勾選',
+    checkHint: '勾選進度會依各計畫自動儲存',
+    completedFmt: (d, t, pct) => `已完成 ${d} / ${t} 項（${pct}%）`,
+    promptNewProj: '請輸入新研究計畫名稱：',
+    promptRename: '修改計畫名稱：',
+    confirmDelete: (n) => `確定要刪除計畫「${n}」嗎？`,
+    confirmResetCheck: '確定要清空目前計畫的所有檢核勾選嗎？',
+    toastCreated: '已新增計畫',
+    toastRenamed: '已更新計畫名稱',
+    toastDeleted: '已刪除計畫',
+    toastKeepOne: '至少需保留一個計畫',
+    toastNeedName: '請先輸入成員姓名',
+    toastSample: '已載入跨校合作範例（無個人隱私資料）',
+    toastResetCheck: '已重設檢核表',
+    toastCopied: '已複製到剪貼簿！',
+    toastExported: '已複製 Markdown 計畫摘要到剪貼簿！',
+    toastDownloaded: '已下載 Markdown 計畫摘要！',
+    footerNote: '純本機單頁離線工具（零伺服器、零資料上傳雲端），歡迎各校學生與研究團隊免費使用。實際審查規範與費用請以各校 REC／IRB 最新公告為準。',
+    footerAttr: '開源學術工具（MIT License）· 維護者：Nai-Hsuan Chen (NTOU) · <a href="https://github.com/b336NTOU/taiwan-irb-paper-navigator" target="_blank">GitHub 原始碼與回饋 ↗</a> · <a href="https://irb.naihsuan.org" target="_blank">irb.naihsuan.org</a>',
+    nextAuthBtn: '下一步：檢查論文掛名與溝通地雷 →',
+    runAnotherBtn: '重新測試其他情境',
+    continueBtn: '繼續下一步 →',
+    noneAboveBtn: '以上皆無，繼續 →',
+    recStepsHeading: '建議執行步驟',
+    metaBoard: '建議送審單位',
+    metaTime: '預估時程（含排隊與補件）',
+    metaCost: '參考審查費',
+    metaPi: 'REC 申請角色分工',
+    importantPrefix: '重要提醒：',
+    printMetaFmt: (name, dt) => `計畫名稱：${name}　｜　匯出日期：${dt}　｜　來源：irb.naihsuan.org`,
+    printSignoffHtml: `
+      <h2 style="margin-bottom:6px;">指導教授／共同作者確認簽署欄（選用）</h2>
+      <div class="signoff-box">
+        <div><strong>學生／第一作者簽名與日期：</strong><div class="sign-line"></div></div>
+        <div><strong>指導教授（REC 主持人）確認與日期：</strong><div class="sign-line"></div></div>
+      </div>`
+  },
+  en: {
+    title: 'IRB / REC & Paper Submission Navigator',
+    subtitle: 'For Taiwan students, advisors & cross-lab teams: interactive IRB/REC decision tree, CRediT authorship classifier, and 5-gate submission checklist.',
+    printBtn: 'Print / Save PDF',
+    exportBtn: 'Copy Markdown Summary',
+    activeProject: 'Active Project:',
+    newProj: '+ New Project',
+    renameProj: 'Rename',
+    delProj: 'Delete',
+    savedLocal: 'Saved locally in your browser (100% offline)',
+    tabIrb: '1. IRB / REC Decision Tree',
+    tabAuth: '2. Authorship & Outreach',
+    tabCheck: '3. 5-Gate Checklist',
+    tabRef: '4. Taiwan Rules & Student FAQ',
+    wizHeading: 'Interactive IRB / REC Routing Wizard',
+    restartWiz: 'Restart Tree',
+    treeMapSummary: 'View Full Decision Tree Map (One-Page Overview)',
+    treeAscii: `Does the study involve human participants or identifiable personal data?
+├── NO (crops, sensors, pure simulation, synthetic data, public literature)
+│   └──► NO IRB / REC NEEDED → State "Not applicable" in Ethics section
+└── YES
+    ├── BRANCH A: PROSPECTIVE (Data NOT collected yet — MUST approve BEFORE starting!)
+    │   ├── Medical, clinical, biospecimen, or hospital patient records?
+    │   │   ├── YES ──► Hospital / Medical University IRB (allow 2–4 months)
+    │   │   └── NO  ──► University Behavioral REC (own university REC or Regional Alliance)
+    │   ├── Any vulnerable group? (minors <18, Indigenous*, pregnant, inmates, disabilities, own students)
+    │   │   ├── YES ──► FULL BOARD (一般審查) [2.5–4+ mo; *Indigenous triggers 原基法 §21]
+    │   │   └── NO
+    │   │       ├── > Minimal risk or sensitive private topics? ──► FULL BOARD (一般審查)
+    │   │       ├── Public anonymous observation / classroom eval? ──► EXEMPT (免除審查) [MUST STILL FILE!]
+    │   │       └── Ordinary interview, survey, audio, UX test? ──► EXPEDITED (簡易審查) [1.5–2.5 mo]
+    │   └── [WHO FILES?] Students CANNOT be REC PI → Faculty Advisor = REC PI; Student = Research Personnel
+    │       (100% separate from NSTC funding grants — never alters anyone's grant roster!)
+    │
+    └── BRANCH B: EXISTING / SECONDARY DATA (Already collected)
+        ├── Parent project ALREADY has an active IRB / REC number?
+        │   ├── YES, scope & consent cover your analysis ──► Cite parent REC # directly
+        │   └── YES, need new personnel or AI/secondary scope ──► Parent REC PI files Amendment (變更申請)
+        └── NO parent REC (HARD RULE: never request retroactive approval!)
+            ├── Planning NEW secondary analysis (e.g., new human coding/audit)?
+            │   ├── Own lab data     ──► Your advisor files as REC PI (check Exempt eligibility first)
+            │   └── Partner lab data ──► Your advisor files as REC PI + 1-page Data Use Authorization
+            └── All analysis already finished (reporting de-identified results only)
+                └──► Ask REC office re: formal Exemption/Non-Human-Subjects letter;
+                     else transparently disclose parent consent + zero-PII safeguards`,
+    authHeading: 'Cross-Lab Contributor & CRediT Classifier',
+    loadSample: 'Load Generic Example',
+    authIntro: 'Add everyone who contributed code, methodology, analytical frameworks, gold-standard coding, fieldwork, or proofreading. Toggle CRediT roles to get Co-Author vs. Acknowledgments guidance and automatic cross-lab risk alerts.',
+    namePlaceholder: 'Name (e.g., Graduate Student / Advisor / Partner Coder)',
+    affilPlaceholder: 'Institution / Lab (e.g., Dept. A / Partner Lab B)',
+    addPerson: '+ Add Person',
+    thPerson: 'Person & Affiliation',
+    thGroup: 'Role Type',
+    thCredit: 'CRediT Contributions (click to toggle)',
+    thRec: 'Recommendation',
+    emptyTeam: 'No contributors added yet. Add yourself, your advisor, and collaborators above (or click "Load Generic Example").',
+    checkHeading: '5-Gate End-to-End Paper Submission Checklist',
+    resetCheck: 'Reset Project Checklist',
+    checkHint: 'Saved automatically per project',
+    completedFmt: (d, t, pct) => `${d} of ${t} completed (${pct}%)`,
+    promptNewProj: 'Enter a name for the new project:',
+    promptRename: 'Rename project:',
+    confirmDelete: (n) => `Delete project "${n}"?`,
+    confirmResetCheck: 'Reset all checklist boxes for this project?',
+    toastCreated: 'Project created',
+    toastRenamed: 'Project renamed',
+    toastDeleted: 'Project deleted',
+    toastKeepOne: 'Keep at least one project',
+    toastNeedName: 'Enter a name first',
+    toastSample: 'Loaded generic cross-lab example',
+    toastResetCheck: 'Checklist reset',
+    toastCopied: 'Copied to clipboard!',
+    toastExported: 'Markdown summary copied to clipboard!',
+    toastDownloaded: 'Markdown summary downloaded!',
+    footerNote: '100% client-side offline tool (zero server, zero cloud upload) — free for students and research teams. Always verify latest regulations & fee tables with your REC/IRB office.',
+    footerAttr: 'Open-Source Academic Tool (MIT License) · Maintained by Nai-Hsuan Chen (NTOU) · <a href="https://github.com/b336NTOU/taiwan-irb-paper-navigator" target="_blank">GitHub &amp; Contributions ↗</a> · <a href="https://irb.naihsuan.org" target="_blank">irb.naihsuan.org</a>',
+    nextAuthBtn: 'Next: Check Authorship & Outreach →',
+    runAnotherBtn: 'Run Another Scenario',
+    continueBtn: 'Continue →',
+    noneAboveBtn: 'None of the Above →',
+    recStepsHeading: 'Recommended Next Steps',
+    metaBoard: 'Target Board',
+    metaTime: 'Est. Timeline (incl. queue)',
+    metaCost: 'Est. Review Fee',
+    metaPi: 'REC PI / Role Structure',
+    importantPrefix: 'Important: ',
+    printMetaFmt: (name, dt) => `Project: ${name}  |  Exported: ${dt}  |  Source: irb.naihsuan.org`,
+    printSignoffHtml: `
+      <h2 style="margin-bottom:6px;">Advisor / Co-Author Sign-Off (Optional)</h2>
+      <div class="signoff-box">
+        <div><strong>Student / Lead Author Signature &amp; Date:</strong><div class="sign-line"></div></div>
+        <div><strong>Advisor (REC PI) Approval &amp; Date:</strong><div class="sign-line"></div></div>
+      </div>`
+  }
+};
+
+const CREDIT_ROLES = [
+  { id: 'concept', zh: '研究構想', en: 'Conceptualization', core: true },
+  { id: 'method', zh: '研究方法／分析架構', en: 'Methodology / Framework', core: true },
+  { id: 'software', zh: '系統／程式開發', en: 'Software / System', core: true },
+  { id: 'analysis', zh: '資料分析／黃金標準標註', en: 'Formal Analysis / Gold Std', core: true },
+  { id: 'supervision', zh: '學術指導（Supervision）', en: 'Supervision', core: true },
+  { id: 'writing', zh: '論文撰寫／審稿修訂', en: 'Writing / Critical Review', core: true },
+  { id: 'curation', zh: '資料整理／人工校對', en: 'Data Curation / Proofreading', core: false },
+  { id: 'fieldwork', zh: '田野訪談／資料蒐集', en: 'Fieldwork / Interviews', core: false }
+];
+
+const GROUPS = [
+  { id: 'lead', zh: '研究生／主要執行者（第一作者）', en: 'Graduate Student / Lead Author' },
+  { id: 'my_advisor', zh: '我的指導教授（本校）', en: 'My Advisor (Home Univ.)' },
+  { id: 'partner_pi', zh: '合作實驗室老師（跨校／跨系）', en: 'Partner Lab PI / Co-PI' },
+  { id: 'partner_analyst', zh: '合作團隊分析／編碼主力', en: 'Partner Lab Analyst / Coder' },
+  { id: 'field_assistant', zh: '田野訪談／資料蒐集助理', en: 'Fieldwork / Data Assistant' }
+];
+
+const VULNERABLE_GROUPS = [
+  { id: 'minors', zh: '未成年人（未滿 18 歲）', en: 'Minors (< 18 years old)' },
+  { id: 'indigenous', zh: '原住民（須另依《原住民族基本法》第 21 條辦理諮商同意）', en: 'Indigenous peoples (triggers Indigenous Peoples Basic Law §21)' },
+  { id: 'pregnant', zh: '孕婦', en: 'Pregnant women' },
+  { id: 'inmates', zh: '收容人／受刑人', en: 'Inmates / prisoners' },
+  { id: 'disability', zh: '身心障礙者或精神病患', en: 'People with disabilities or psychiatric conditions' },
+  { id: 'subordinates', zh: '受不當脅迫虞慮者（如自己授課的學生、下屬員工）', en: 'Potentially coerced groups (your own students, subordinates)' }
+];
+
+const GATES = [
+  {
+    id: 'g0',
+    zh: '第 0 關 — 資料蒐集／實驗開始前（絕對不能跳過的關卡）',
+    en: 'Gate 0 — Before Data Collection / Experiments (No-Regrets Gate)',
+    tasks: [
+      {
+        id: 'g0_1',
+        zh: ['提前 2–3 個月確認 IRB／REC 送審途徑', '若不確定是否符合免審，先寫信問研究倫理中心；務必「拿到核准函後」才開始招募與蒐集資料。'],
+        en: ['Determine IRB / REC pathway 2–3 months ahead', 'Email the REC office if unsure about Exempt eligibility; NEVER collect data before approval.']
+      },
+      {
+        id: 'g0_2',
+        zh: ['確認全體列冊人員皆有「近 3 年內 6 小時」研究倫理訓練證明', '包含指導教授（REC 主持人）與所有學生／研究人員（至臺灣學術倫理教育資源中心 ethics.moe.edu.tw 確認該委員會採認之單元）。'],
+        en: ['Verify ≥6-hour research ethics certificates (within past 3 years)', 'Required for EVERY listed person (faculty PI + all students/researchers; check board-accepted units).']
+      },
+      {
+        id: 'g0_3',
+        zh: ['撰寫「未來友善」的知情同意書（Informed Consent）', '明確寫入：AI／電腦運算處理方式（本機或雲端）、去識別化次級研究利用、資料保存期限與論文發表呈現方式。'],
+        en: ['Future-proof Informed Consent forms', 'Explicitly include computational/AI processing (local vs. cloud), de-identified secondary use, retention, and publication format.']
+      },
+      {
+        id: 'g0_4',
+        zh: ['合作前先以簡短 Email 確認資料權責與預計論文分工', '在實驗或訪談開始前講清楚資料歸屬、預計產出哪些論文、誰主寫，最省未來溝通成本。'],
+        en: ['Align on data ownership & authorship expectations in writing', 'A short upfront email on planned papers and roles prevents 90% of later friction.']
+      }
+    ]
+  },
+  {
+    id: 'g1',
+    zh: '第 1 關 — 策略、期刊選擇與團隊共識',
+    en: 'Gate 1 — Strategy, Journal Selection & Team Alignment',
+    tasks: [
+      {
+        id: 'g1_1',
+        zh: ['先向指導教授與系辦確認畢業門檻', '確認收錄索引（SSCI／SCIE／AHCI／TSSCI）、分區（Q1／Q2）、第一作者規定與口試截止時間。'],
+        en: ['Verify graduation requirements with your advisor & department', 'Confirm index (SSCI/SCIE/AHCI), quartile (Q1/Q2), first-author rules, and defense deadline.']
+      },
+      {
+        id: 'g1_2',
+        zh: ['選定 1 本首選期刊 ＋ 2 本備案期刊（階梯投稿）', '核對期刊範疇（Scope）、$0 傳統訂閱／混合模式 vs. OA 刊登費（APC）、平均首審天數、字數與摘要格式。'],
+        en: ['Pick 1 primary journal + 2 cascade backups', 'Verify scope fit, $0 Hybrid vs. Gold OA APC, median first-decision time, word limit, and abstract format.']
+      },
+      {
+        id: 'g1_3',
+        zh: ['用「分頁 2」盤點所有資料、編碼架構與人工標註貢獻者', '逐一檢查論文用到的資料集、黃金標準或人工校對是誰做的，避免遺漏重要協力夥伴。'],
+        en: ['Audit all datasets, coding frameworks & annotations via Tab 2 (CRediT)', 'Check who built analytical frameworks, gold standards, or heavy curation so nobody is overlooked.']
+      },
+      {
+        id: 'g1_4',
+        zh: ['詢問合作老師英文姓名／計畫編號前，先附上「1 頁摘要＋初稿」', '同時介紹對方沒見過的共同作者（例如你的指導教授）之實質貢獻，並誠懇請教對方團隊的掛名建議。'],
+        en: ['Send partner PI a 1-page summary + draft BEFORE requesting metadata', 'Introduce any co-author they haven\'t met (and their concrete role), and invite input on their team\'s credit.']
+      },
+      {
+        id: 'g1_5',
+        zh: ['信件中嚴格區分「REC 倫理審查」與「國科會補助計畫」', '只要提到「計畫主持人／共同主持人」，務必加註「僅限倫理審查表單欄位，與國科會計畫團隊無關」。'],
+        en: ['Keep REC form roles strictly separate from NSTC grant questions', 'Always clarify "(REC form applicant slot only — does not touch NSTC grant rosters)" when using PI/Co-PI terms.']
+      }
+    ]
+  },
+  {
+    id: 'g2',
+    zh: '第 2 關 — 稿件品質、引用紀律與合規聲明',
+    en: 'Gate 2 — Manuscript Quality & Compliance Hygiene',
+    tasks: [
+      {
+        id: 'g2_1',
+        zh: ['100% 驗證所有參考文獻 DOI 與關鍵數據', '確認無撤稿文獻、無虛構 DOI，並確保內文引用的重要數字皆核對過原文。'],
+        en: ['100% DOI & full-text reference verification', 'Ensure every DOI resolves with zero retractions, and verify key empirical claims against full text.']
+      },
+      {
+        id: 'g2_2',
+        zh: ['檢查統計嚴謹度與實測／合成測試區隔', '標明精確樣本數（分母）、信賴區間／顯著性檢定，並清楚區分真實語料實測與合成煙霧測試。'],
+        en: ['Audit statistical rigor & separate real vs. synthetic tests', 'Report exact denominators, CIs / p-values, and clearly distinguish real-data evaluations from synthetic smoke tests.']
+      },
+      {
+        id: 'g2_3',
+        zh: ['補齊期刊強制聲明欄位', '研究倫理／REC 核准編號與知情同意、資料可得性（Data Availability）、補助計畫編號（Funding）、利益衝突（COI）、生成式 AI 使用揭露。'],
+        en: ['Complete all mandatory journal declarations', 'Ethics/REC # & Consent, Data Availability, Funding grant #s, Conflict of Interest, and Generative AI disclosure.']
+      }
+    ]
+  },
+  {
+    id: 'g3',
+    zh: '第 3 關 — 雙盲去識別化封裝與全體作者書面確認',
+    en: 'Gate 3 — Pre-Submission Packaging & Co-Author Sign-Off',
+    tasks: [
+      {
+        id: 'g3_1',
+        zh: ['依目標期刊格式完稿排版', '核對結構化摘要字數、文獻格式、300+ DPI 圖檔，以及雙盲所需的「獨立封面頁（Title Page）」與「匿名主稿」。'],
+        en: ['Format to exact journal specifications', 'Check abstract structure/word count, citation style, 300+ DPI figures, and separate Title Page vs. Blinded Main Document.']
+      },
+      {
+        id: 'g3_2',
+        zh: ['執行雙盲匿名外洩檢查（Double-Anonymous Audit）', '清除 Word／PDF 檔案屬性作者欄、網址、GitHub 路徑、實驗室 IP、計畫編號與自我洩露字詞。'],
+        en: ['Run double-anonymous leak scan', 'Strip Word/PDF author properties, URLs, repo names, server IPs, grant IDs, and self-identifying citations.']
+      },
+      {
+        id: 'g3_3',
+        zh: ['取得「每一位共同作者」明確的書面同意投稿（OK to submit）', '確認定稿內容、作者排序、英文姓名拼法、所屬單位、ORCID 與需致謝之計畫編號。'],
+        en: ['Collect explicit written "OK to submit" from EVERY co-author', 'Confirm final draft, author order, English names, affiliations, ORCIDs, and funding grant numbers.']
+      }
+    ]
+  },
+  {
+    id: 'g4',
+    zh: '第 4 關 — 正式投稿與後續追蹤',
+    en: 'Gate 4 — Submission & Post-Submission Tracking',
+    tasks: [
+      {
+        id: 'g4_1',
+        zh: ['使用學校 `.edu.tw` 信箱投稿，並確認勾選「$0 訂閱／混合出版」', '除非學校圖書館或計畫明確補助 Open Access 刊登費（APC），否則務必確認免 APC 選項。'],
+        en: ['Submit via institutional .edu.tw email & verify $0 Hybrid option', 'Double-check Subscription/Hybrid checkbox unless your university/grant explicitly covers Gold OA APC.']
+      },
+      {
+        id: 'g4_2',
+        zh: ['封存「投稿當下完整快照資料夾」', '完整備份上傳的 DOCX／PDF、圖檔、投稿編號與日期，日後收到審稿意見（R1）做追蹤修訂時會非常輕鬆。'],
+        en: ['Freeze exact submitted snapshot folder', 'Archive uploaded DOCX/PDF, figures, submission ID, and date for effortless Round 1 revision diffs.']
+      },
+      {
+        id: 'g4_3',
+        zh: ['設定 REC／IRB 持續審查與結案報告行事曆提醒', '若屬簡易審查或一般審查，於核可效期到期前 60 天設定提醒，避免過期違規。'],
+        en: ['Set REC/IRB renewal & closure reminders (Expedited / Full Board)', 'Add a calendar alert 60 days before annual continuing review expiry and final closure report (結案報告).']
+      }
+    ]
+  }
+];
+
+const WIZARD_NODES = {
+  human: {
+    crumb: { zh: '人類資料', en: 'Human Data' },
+    title: {
+      zh: '這項研究是否涉及「人類研究參與者」或「可識別之個人資料」？',
+      en: 'Does this study involve human participants or identifiable personal data?'
+    },
+    help: {
+      zh: '包含訪談、問卷、錄音／錄影、使用者體驗（UX）／AI 互動紀錄、學生作業、病歷，或可回推至真人的既有資料集。',
+      en: 'Includes interviews, surveys, audio/video recordings, UX/AI user logs, student work, medical records, or secondary datasets linked to real people.'
+    },
+    options: [
+      {
+        value: 'no',
+        zh: ['否 — 純非人類資料／合成測試／公開非個資文獻', '例如農作物、感測器、氣象、純數值模擬、合成資料或公開學術文獻。'],
+        en: ['No — Strictly Non-Human / Synthetic / Public Non-Personal', 'Crops, sensors, weather, pure simulation, synthetic data, or public literature only.'],
+        next: 'result'
+      },
+      {
+        value: 'yes',
+        zh: ['是 — 涉及人類參與者或可識別之個人資料', '包含訪談、問卷、人工標註／評測、錄音檔，或使用既有的人類研究資料庫。'],
+        en: ['Yes — Involves Human Participants or Identifiable Data', 'Interviews, questionnaires, human evaluations, recordings, or existing human-subject datasets.'],
+        next: 'timing'
+      }
+    ]
+  },
+  timing: {
+    crumb: { zh: '資料時點', en: 'Timing' },
+    title: {
+      zh: '這是「尚未開始蒐集」的新資料，還是「先前已蒐集完成」的現存資料？',
+      en: 'Is this PROSPECTIVE (new collection) or EXISTING / SECONDARY data?'
+    },
+    help: {
+      zh: '臺灣 IRB／REC 採嚴格「未跑先審」原則：新研究必須在招募與收案前取得核准，不可事後補審。',
+      en: 'Taiwan IRB/REC strictly enforces prospective review (未跑先審): new studies MUST be approved before recruiting or collecting data.'
+    },
+    options: [
+      {
+        value: 'prospective',
+        zh: ['前瞻性研究 — 資料尚未蒐集（即將收案／訪談／實驗）', '準備招募受訪者、發放問卷、進行使用者測試或田野錄音。'],
+        en: ['Prospective — Data NOT Collected Yet', 'Planning to recruit participants, interview, distribute surveys, or run user experiments.'],
+        next: 'domain'
+      },
+      {
+        value: 'existing',
+        zh: ['現存／次級資料 — 資料先前已經蒐集完成', '分析既有的訪談逐字稿、既有問卷資料庫或過去專案累積之紀錄。'],
+        en: ['Existing / Secondary Data — Already Collected', 'Analyzing archived transcripts, existing survey datasets, or prior project records.'],
+        next: 'parent_rec'
+      }
+    ]
+  },
+  domain: {
+    crumb: { zh: '研究領域', en: 'Domain' },
+    title: {
+      zh: '研究是否涉及「醫療、臨床介入、醫院病患或人體檢體」？',
+      en: 'Does the study involve medical, clinical, hospital, or biospecimen procedures?'
+    },
+    help: {
+      zh: '這決定你要送交「醫院／醫學院 IRB」，還是「綜合大學的行為與社會科學 REC」。',
+      en: 'Determines whether to file at a Hospital IRB vs. a University Behavioral & Social Science REC.'
+    },
+    options: [
+      {
+        value: 'medical',
+        zh: ['是 — 醫療、臨床、生理檢體（血液／唾液等）或醫院病患', '屬《人體研究法》臨床／生醫範疇，需送醫院或醫學大學 IRB。'],
+        en: ['Yes — Medical / Clinical / Biospecimen / Hospital Patients', 'Blood/saliva samples, clinical interventions, patient charts, or hospital recruitment.'],
+        next: 'vulnerable'
+      },
+      {
+        value: 'behavioral',
+        zh: ['否 — 行為、社會科學、口述歷史、教育、UX／AI 使用者研究', '非侵入性之訪談、問卷、系統評測或田野調查，送交大學 REC。'],
+        en: ['No — Behavioral / Social / Oral History / Education / UX & AI', 'Non-invasive interviews, surveys, system evaluations, or fieldwork — file at a University REC.'],
+        next: 'vulnerable'
+      }
+    ]
+  },
+  vulnerable: {
+    crumb: { zh: '易受傷害族群', en: 'Vulnerable Groups' },
+    title: {
+      zh: '研究對象是否包含以下「任何一種」易受傷害或受脅迫虞慮族群？',
+      en: 'Does your study include ANY vulnerable or potentially coerced populations?'
+    },
+    help: {
+      zh: '依衛福部（衛署醫字第1010265075號）公告：只要包含以下任一族群，一律「不得免審」（即使去連結亦同）。',
+      en: 'Under MOHW rules, including ANY group below disqualifies Exempt (免審) — even if data are de-linked.'
+    },
+    type: 'vulnerable_check'
+  },
+  risk: {
+    crumb: { zh: '風險程度', en: 'Risk Level' },
+    title: {
+      zh: '參與者承受之風險與隱私敏感度屬於哪一類？',
+      en: 'What is the participant risk & privacy sensitivity level?'
+    },
+    help: {
+      zh: '「微小風險」指生理、心理或社會不適的機率與強度，不高於一般日常生活遭遇。',
+      en: '"Minimal risk" means no higher probability or magnitude of harm than ordinary daily life.'
+    },
+    options: [
+      {
+        value: 'high',
+        zh: ['高於微小風險，或涉及高度敏感隱私／法律／名譽風險', '例如可能引發心理創傷、涉及違法／汙名化行為、欺騙性實驗設計。'],
+        en: ['Greater Than Minimal Risk or Highly Sensitive Private Topics', 'Psychological distress, illegal/stigmatized behavior, reputational/legal harm, or deception.'],
+        next: 'result'
+      },
+      {
+        value: 'public_anon',
+        zh: ['公開場合「非互動、完全匿名」觀察，或一般教學現場評量', '完全無法辨識特定個人身分，或屬常規課程教學成效評估。'],
+        en: ['Public Non-Interactive Anonymous Observation or Classroom Eval', 'Zero personal identifiers in public spaces, or routine educational assessment.'],
+        next: 'result'
+      },
+      {
+        value: 'minimal',
+        zh: ['微小風險 — 一般訪談、問卷、錄音或具名使用者測試', '日常生活可預期之低風險互動，但會留存錄音、聯繫方式或可間接辨識身分之內容。'],
+        en: ['Minimal Risk — Ordinary Interviews, Surveys, Audio, or UX Tests', 'Low-risk everyday topics where recordings, contact info, or indirect identifiers are retained.'],
+        next: 'result'
+      }
+    ]
+  },
+  parent_rec: {
+    crumb: { zh: '母計畫 REC', en: 'Parent REC' },
+    title: {
+      zh: '原本蒐集資料的「母計畫」是否已有有效的 IRB／REC 核准編號？',
+      en: 'Does the parent project ALREADY have an active IRB / REC approval number?'
+    },
+    help: {
+      zh: '先向資料保管老師確認這個簡單的是非題即可（不要和國科會計畫編號混在一起問！）。',
+      en: 'Ask the data custodian this simple Yes/No question first (do not bundle it with NSTC grant roles!).'
+    },
+    options: [
+      {
+        value: 'yes',
+        zh: ['是 — 母計畫已有 IRB／REC 編號（或免審證明）', '原始田野或母計畫當時已通過倫理審查。'],
+        en: ['Yes — Parent IRB / REC Number Exists', 'Original fieldwork or parent project already obtained ethics approval or exemption.'],
+        next: 'parent_scope'
+      },
+      {
+        value: 'no',
+        zh: ['否（或尚未申請過／不確定）', '早期田野或既有資料當時未經正式 REC／IRB 審查。'],
+        en: ['No (or None Obtained / Unknown)', 'Historical fieldwork or earlier collection did not undergo formal REC/IRB review.'],
+        next: 'new_analysis'
+      }
+    ]
+  },
+  parent_scope: {
+    crumb: { zh: '原案範圍', en: 'Parent Scope' },
+    title: {
+      zh: '原核准的 REC 範圍與知情同意書，是否已涵蓋你的團隊與分析方式？',
+      en: 'Do the parent protocol AND informed consent already cover your team & analysis?'
+    },
+    help: {
+      zh: '確認你與指導教授是否在原審查人員名單內，且原同意書是否允許你所做的 AI／次級資料分析。',
+      en: 'Verify whether you/your advisor are listed and whether computational/AI or secondary analysis fits within scope.'
+    },
+    options: [
+      {
+        value: 'covered',
+        zh: ['是 — 人員與分析方式都已涵蓋在原案內', '無需新增跨校人員或改變原同意書範圍。'],
+        en: ['Yes — Both Team & Analysis Are Covered', 'Your work fits directly inside the approved protocol and consent.'],
+        next: 'result'
+      },
+      {
+        value: 'needs_amend',
+        zh: ['否 — 需新增研究人員，或新增 AI／次級資料分析項目', '需要把學生／跨校指導教授加入原案，或補充新的資料處理方式。'],
+        en: ['No — Need to Add Personnel or Computational Scope', 'Need to add researchers or specify new computational/secondary evaluation.'],
+        next: 'result'
+      }
+    ]
+  },
+  new_analysis: {
+    crumb: { zh: '分析階段', en: 'Analysis Status' },
+    title: {
+      zh: '你接下來要進行「新的次級分析」，還是所有分析都已經完成？',
+      en: 'Are you planning NEW secondary analysis, or is all analysis already finished?'
+    },
+    help: {
+      zh: '委員會無法針對已完成的工作事後補發核准，但可以針對「接下來要做的次級分析」進行審查或免審判定。',
+      en: 'Committees cannot issue retroactive approval for finished work, but CAN review prospective secondary analysis.'
+    },
+    options: [
+      {
+        value: 'new_sec',
+        zh: ['即將進行「新的次級分析」（例：新的人工標註、新統計／評測）', '接下來還會對這批現存資料進行新的分析工作。'],
+        en: ['Planning NEW Secondary Analysis (e.g., new coding / human audit)', 'You will conduct further analysis on the archived dataset going forward.'],
+        next: 'data_owner'
+      },
+      {
+        value: 'finished',
+        zh: ['所有分析都已完成，準備投稿（不再進行新的人類資料分析）', '僅需撰寫論文中的研究倫理與隱私保護聲明。'],
+        en: ['All Analysis Already Finished (Reporting Aggregated Results Only)', 'No new human-subject interaction or analysis remains before submission.'],
+        next: 'result'
+      }
+    ]
+  },
+  data_owner: {
+    crumb: { zh: '資料保管方', en: 'Data Custodian' },
+    title: {
+      zh: '這批現存資料的保管單位是哪裡？',
+      en: 'Who holds custody of this existing dataset?'
+    },
+    help: {
+      zh: '若為跨校／跨實驗室資料，只需請對方簽署 1 頁「資料使用授權書」，不需動到對方國科會計畫。',
+      en: 'For partner-lab data, a simple 1-page Data Use Authorization lets your advisor file cleanly without touching their grant.'
+    },
+    options: [
+      {
+        value: 'own_lab',
+        zh: ['自己指導教授／本校實驗室', '單一學校內之次級資料分析。'],
+        en: ['My Own Advisor / Home University Lab', 'Single-institution secondary data analysis.'],
+        next: 'result'
+      },
+      {
+        value: 'partner_lab',
+        zh: ['合作老師／跨校研究團隊', '需使用他校或他系團隊蒐集保管之資料。'],
+        en: ['Partner Lab / Another University Team', 'Cross-university or cross-department secondary data use.'],
+        next: 'result'
+      }
+    ]
+  }
+};
+
+function computeResult(w, lang) {
+  const a = w.answers || {};
+  const vuln = w.vulnerable || [];
+  const isZh = lang === 'zh';
+
+  if (a.human === 'no') {
+    return {
+      tone: 'green',
+      badge: isZh ? '不需送審 IRB／REC' : 'NO IRB / REC NEEDED',
+      title: isZh ? '非人類研究 — 可直接進行實驗與投稿' : 'Not Human-Subjects Research — Proceed Directly',
+      board: isZh ? '無需送審' : 'None required',
+      timeline: isZh ? '0 天' : '0 days',
+      cost: 'NT$0',
+      piRole: isZh ? '不適用' : 'N/A',
+      steps: isZh ? [
+        '在論文研究倫理聲明（Ethics Statement）中寫明：「本研究不涉及人類受試者或可識別之個人資料，無需研究倫理審查（Not applicable）。」',
+        '再次確認沒有隱含的人工標註紀錄、使用者操作 log 或可回推真人的社群網路爬蟲資料。'
+      ] : [
+        'In the Ethics section, state: "Not applicable. This study does not involve human participants or identifiable personal data."',
+        'Verify no hidden human annotations, user logs, or identifiable scraped social-media profiles were included.'
+      ],
+      warnings: []
+    };
+  }
+
+  if (a.timing === 'prospective') {
+    const isMed = a.domain === 'medical';
+    const hasIndigenous = vuln.includes('indigenous');
+    const board = isMed
+      ? (isZh ? '合作醫院或醫學大學 IRB（人體研究倫理審查委員會）' : 'Partner Hospital / Medical University IRB')
+      : (isZh ? '本校 REC，或所屬區域聯盟（如北區聯盟 → 臺大 NTU-REC／臺師大 NTNU-REC、中區／南區聯盟）' : 'Home University REC, or Regional Alliance (e.g., Northern Alliance → NTU-REC / NTNU-REC)');
+
+    if (vuln.length > 0 || a.risk === 'high') {
+      const warnings = [
+        isZh
+          ? '鐵則（未跑先審）：拿到正式核准函之前，絕對不可開始招募受訪者、發問卷或蒐集任何一筆資料！'
+          : 'HARD RULE: Do NOT recruit participants or collect a single data point before receiving the formal approval letter!'
+      ];
+      if (hasIndigenous) {
+        warnings.push(
+          isZh
+            ? '原住民研究專法（原住民族基本法第 21 條）：除了一般審查外，須依規定辦理原住民族部落諮商並取得同意。'
+            : 'INDIGENOUS LAW (Taiwan Indigenous Peoples Basic Law §21): Requires formal community consultation/consent in addition to Full Board IRB/REC.'
+        );
+      }
+      return {
+        tone: 'red',
+        badge: isZh ? '一般審查（Full Board）' : 'FULL BOARD REVIEW (一般審查)',
+        title: isZh ? '必須送交「一般審查」（開大會審議），核准後方可收案' : 'Full Board IRB / REC Required Before Any Data Collection',
+        board,
+        timeline: isZh ? '2.5 – 4+ 個月（含排會、審查與補件）' : '2.5 – 4+ months (committee meeting + revisions)',
+        cost: isZh ? '約 NT$18,000 – 20,000（依各校／聯盟收費表）' : '~NT$18,000 – 20,000 (check alliance discount)',
+        piRole: isZh ? '指導教授＝REC 計畫主持人；學生＝研究人員（學生依法不可擔任計畫主持人）' : 'Faculty Advisor = REC PI · Student = Research Personnel (students cannot be PI)',
+        steps: isZh ? [
+          '確認「指導教授與所有參與學生」皆持有近 3 年內 6 小時研究倫理訓練證明（先確認該審查會採認之課程單元）。',
+          '撰寫計畫書、招募海報與「未來友善」知情同意書（寫明 AI／電腦分析方式、資料保護與發表方式）。',
+          '至少在預定田野／實驗前 3 個月送件（紙本需單位主管與主持人簽章＋電子檔）。',
+          '通過後務必在行事曆設提醒：每年「持續審查」與計畫結束「結案報告」。'
+        ] : [
+          'Verify ≥6-hour research ethics certificates (within past 3 years) for BOTH faculty PI and every listed student.',
+          'Draft full protocol, recruitment flyer, and future-proof Informed Consent (explicitly cover AI/computational analysis, storage, and publication).',
+          'Submit at least 3 months before fieldwork (signed hard copy w/ dept chair signature + electronic file by PI).',
+          'Set calendar reminders for mandatory annual Continuing Review (持續審查) and final Closure Report (結案報告).'
+        ],
+        warnings
+      };
+    }
+
+    if (a.risk === 'public_anon') {
+      return {
+        tone: 'green',
+        badge: isZh ? '免除審查（免審 / Exempt）' : 'EXEMPT REVIEW (免除審查)',
+        title: isZh ? '可能符合「免除審查（免審）」— 但仍須正式送件取得證明！' : 'Likely Eligible for Exempt (免審) — Must Still File!',
+        board,
+        timeline: isZh ? '2 – 4 週（含收件排隊）' : '2 – 4 weeks (incl. intake queue)',
+        cost: isZh ? '約 NT$4,500（依各校公告為準）' : '~NT$4,500 (verify board fee table)',
+        piRole: isZh ? '指導教授＝REC 計畫主持人；學生＝研究人員' : 'Faculty Advisor = REC PI · Student = Research Personnel',
+        steps: isZh ? [
+          '關鍵觀念：「免審」不等於「不用送件」！必須正式送交委員會判定並核發「免審證明」。',
+          '確認零易受傷害族群，且資料完全匿名／無法直接或間接辨識個人。',
+          '若不確定是否符合免審條件，建議先寫 1 段簡短摘要寄給學校 REC 承辦人確認。',
+          '取得免審證明後，後續免辦持續審查與結案報告（除非研究內容有重大變更）。'
+        ] : [
+          'CRITICAL: "Exempt" does NOT mean "don\'t apply." You must submit to obtain an official 免審證明 before starting.',
+          'Confirm zero vulnerable populations and zero direct/indirect personal identifiers.',
+          'Email the REC office with a 1-paragraph summary first if unsure whether Exempt applies.',
+          'Once 免審證明 is issued, no annual continuing review or closure report is needed (unless scope changes).'
+        ],
+        warnings: [
+          isZh
+            ? '是否符合「免審」由審查委員會判定，不可自行宣布免審就先收案！'
+            : 'Only the committee—not the researcher—can issue an Exempt determination; wait for the letter before collecting data.'
+        ]
+      };
+    }
+
+    return {
+      tone: 'amber',
+      badge: isZh ? '簡易審查（Expedited）' : 'EXPEDITED REVIEW (簡易審查)',
+      title: isZh ? '屬「簡易審查」（微小風險人類研究）' : 'Expedited Review (簡易審查) — Minimal Risk Human Study',
+      board,
+      timeline: isZh ? '1.5 – 2.5 個月（含排隊、1–2 位委員審查與 1 次修訂）' : '1.5 – 2.5 months (queue + 1–2 reviewers + 1 revision)',
+      cost: isZh ? '約 NT$13,500 – 14,500（查本校或聯盟優惠）' : '~NT$13,500 – 14,500 (verify alliance rate)',
+      piRole: isZh ? '指導教授＝REC 計畫主持人；學生＝研究人員（與國科會計畫名單完全無關）' : 'Faculty Advisor = REC PI · Student = Research Personnel (never touches NSTC grants)',
+      steps: isZh ? [
+        '指導教授與學生皆須先取得近 3 年內 6 小時研究倫理教育訓練證明（ethics.moe.edu.tw）。',
+        '撰寫計畫書與「未來友善」知情同意書（涵蓋本機或雲端 AI 處理、去識別化次級利用與論文發表）。',
+        '依該 REC 規定完成紙本簽章（含系所主管）與電子檔送件。',
+        '通過後設定行事曆提醒：每年「持續審查」與計畫結束「結案報告」。'
+      ] : [
+        'Complete ≥6-hour ethics training certificates (within 3 years) for BOTH advisor (PI) and student before submitting.',
+        'Draft protocol + future-proof Informed Consent covering local/cloud AI processing, de-identified secondary use, and publication.',
+        'Submit signed hard copy (PI + student + dept chair) + merged electronic copy to the REC office.',
+        'Track annual Continuing Review (持續審查) and submit Closure Report (結案報告) upon completion.'
+      ],
+      warnings: [
+        isZh
+          ? '務必在預定訪談／實驗前至少 2 個月送件，委員會絕不追認核准日前蒐集的資料。'
+          : 'Plan at least 2 months ahead—IRB/REC never approves data collected prior to the approval date.'
+      ]
+    };
+  }
+
+  if (a.parent_rec === 'yes') {
+    if (a.parent_scope === 'covered') {
+      return {
+        tone: 'green',
+        badge: isZh ? '直接沿用母計畫 REC 編號' : 'USE PARENT REC #',
+        title: isZh ? '已涵蓋於母計畫原核准案內 — 可直接使用編號' : 'Covered by Existing Parent REC / IRB Protocol',
+        board: isZh ? '母計畫原審查委員會' : 'Parent institution REC / IRB',
+        timeline: isZh ? '立即可用' : 'Immediate',
+        cost: 'NT$0',
+        piRole: isZh ? '維持原母計畫 REC 主持人（不需異動）' : 'Existing Parent REC PI (no changes needed)',
+        steps: isZh ? [
+          '向母計畫取得正確的 REC 核准編號、核准日期與原知情同意書條文。',
+          '將編號與知情同意流程寫入論文研究倫理聲明與封面頁（Title Page）。',
+          '確認發表的引文、表格與圖表不含可直接或間接辨識受訪者身分的個資。'
+        ] : [
+          'Record exact parent REC approval number, approval date, and informed-consent scope.',
+          'Insert the exact protocol number into your manuscript Ethics section and Title Page.',
+          'Confirm zero direct or indirect re-identification risk in any published quotes, tables, or figures.'
+        ],
+        warnings: []
+      };
+    }
+    return {
+      tone: 'blue',
+      badge: isZh ? '辦理變更申請（Amendment）' : 'AMENDMENT (變更申請)',
+      title: isZh ? '於母計畫原 REC 案下辦理「變更申請」' : 'File an Amendment Under the Parent REC Protocol',
+      board: isZh ? '原核准母計畫之 REC／IRB 委員會' : 'Same board that approved the parent protocol',
+      timeline: isZh ? '2 – 6 週' : '2 – 6 weeks',
+      cost: isZh ? '免審查費或低額行政費（依各校規定）' : 'Low / NT$0–3,000 (check board fee table)',
+      piRole: isZh ? '由原母計畫 REC 主持人送出變更申請，將你與指導教授加入研究人員（絕不涉及國科會計畫！）' : 'Parent REC PI submits Amendment adding your advisor & you as research personnel',
+      steps: isZh ? [
+        '寫信給母計畫老師時務必明確寫出：「本次變更僅更新研究倫理（REC）表單之研究人員／分析項目，完全不會更動國科會計畫團隊與編號。」',
+        '主動準備好你與指導教授的 6 小時研究倫理證明，並先幫忙草擬好變更申請表，將對方老師的行政負擔降到最低。',
+        '同步確認原知情同意書是否已涵蓋你的電腦／AI 分析與去個資統計發表。'
+      ] : [
+        'Explicitly state in your email: "This Amendment ONLY updates the REC ethics form—it does NOT alter any NSTC grant roster."',
+        'Prepare your & your advisor\'s 6-hour ethics certificates and pre-draft the Amendment form to keep the partner PI\'s workload near zero.',
+        'Verify whether existing informed consent covers computational/AI analysis and aggregated publication.'
+      ],
+      warnings: [
+        isZh
+          ? '千萬不要把「REC 變更申請」和「國科會計畫編號」混在同一句話裡，最容易讓合作老師誤會！'
+          : 'Make 100% explicit in your email that REC Amendment ≠ NSTC grant modification!'
+      ]
+    };
+  }
+
+  if (a.new_analysis === 'new_sec') {
+    const isPartner = a.data_owner === 'partner_lab';
+    return {
+      tone: 'blue',
+      badge: isZh ? '次級資料送審（先詢免審）' : 'SECONDARY DATA · EXEMPT / EXPEDITED INQUIRY',
+      title: isPartner
+        ? (isZh ? '由自己指導教授送審次級資料案 ＋ 請合作方簽 1 頁「資料使用授權書」' : 'File Secondary-Data Protocol via Your Advisor + 1-Page Data Authorization')
+        : (isZh ? '由自己指導教授提出前瞻性次級資料審查（先詢免審）' : 'File Prospective Secondary-Data Protocol via Your Advisor'),
+      board: isZh ? '本校 REC 或區域聯盟（如北區聯盟 → 臺大 NTU-REC／臺師大 NTNU-REC）' : 'Home Univ. REC or Regional Alliance (e.g., NTU-REC / NTNU-REC)',
+      timeline: isZh ? '免審約 2–4 週；簡易審查約 1.5–2.5 個月' : '2–4 weeks (Exempt) or 1.5–2.5 months (Expedited)',
+      cost: isZh ? '約 NT$4,500（免審）– NT$14,500（簡易）' : '~NT$4,500 (Exempt) – NT$14,500 (Expedited)',
+      piRole: isZh ? '你自己的指導教授＝REC 計畫主持人；學生＝研究人員（對合作老師的計畫零負擔！）' : 'Your Advisor = REC PI · Student = Research Personnel (zero burden on partner grant!)',
+      steps: isZh ? [
+        '先寫信給學校 REC 承辦人（附上 1 段計畫摘要），詢問「現存已去識別化／本機隔離之次級資料分析」是否適用免除審查（免審）。',
+        isPartner
+          ? '只需請合作老師提供 1 頁「資料使用授權書」（同意你的團隊在本機端進行去個資次級分析），完全不需動到對方的國科會計畫。'
+          : '在計畫書中寫明去識別化處理、本機隔離安全機制與零個資發表原則。',
+        '備妥指導教授與學生近 3 年內 6 小時研究倫理訓練證明。'
+      ] : [
+        'Email the REC office FIRST with a 1-paragraph summary asking whether secondary analysis of coded/local-only archived data qualifies for 免除審查 (Exempt).',
+        isPartner
+          ? 'Ask the partner PI ONLY for a simple 1-page Data Use Authorization (資料使用授權書)—explicitly noting it never touches their NSTC grant.'
+          : 'Document your de-identification boundary, local isolation security, and zero-PII publication safeguards.',
+        'Ensure ≥6-hour ethics certificates (within 3 years) are ready for both your advisor and you.'
+      ],
+      warnings: [
+        isZh
+          ? '申請範圍僅限「核准後即將進行的次級分析」，不可要求對過去已完成的田野收案做回溯核准。'
+          : 'Scope strictly to PROSPECTIVE secondary analysis going forward—never request retroactive approval for prior fieldwork.'
+      ]
+    };
+  }
+
+  return {
+    tone: 'amber',
+    badge: isZh ? '透明揭露聲明 ／ 詢問免審判定' : 'TRANSPARENT DISCLOSURE / EXEMPTION CHECK',
+    title: isZh ? '無法事後補審 — 詢問免審判定或於論文透明揭露' : 'No Retroactive IRB Possible — Check Exemption Letter or Disclose Transparently',
+    board: isZh ? '可先寫信向 REC 確認是否可開立「非人體研究／免審認定函」' : 'Email REC office to verify if a formal Exemption / Non-Human-Subjects letter applies',
+    timeline: isZh ? '函詢約 1–2 週（或依期刊規範直接透明揭露）' : '1–2 weeks inquiry (or immediate transparent disclosure for LIS/DH/SSCI)',
+    cost: 'NT$0 – NT$4,500',
+    piRole: isZh ? '若需函詢，由自己指導教授端處理即可，絕不更動合作方國科會計畫' : 'Your Advisor (if inquiring) — never alter partner NSTC grant',
+    steps: isZh ? [
+      '先以文字向合作老師確認兩件事：(1) 母計畫確實無 REC 編號；(2) 原田野訪談有取得受訪者知情同意。',
+      '可寫信向學校 REC 詢問：僅就既有去個資／彙總系統效能發表，是否可開立書面免審或非人體研究判定。',
+      '於論文研究倫理章節誠實、透明說明：(1) 母計畫原本的知情同意流程、(2) 當地研究倫理法規適用範圍、(3) 全本機隔離與全文零個資之保護措施。',
+      '注意：圖書資訊、數位人文與多數社科期刊接受誠實透明揭露；但生醫／臨床醫學期刊通常嚴格要求收案前 IRB 編號。'
+    ] : [
+      'Confirm in writing with the partner PI that (a) no parent REC # exists and (b) original fieldwork obtained informed consent.',
+      'Email your REC office asking whether zero-PII system/method evaluation on already-collected archives can receive a formal Exemption / Non-Human-Subjects letter.',
+      'In the Ethics section, transparently document: (1) parent fieldwork consent, (2) local regulatory scope, and (3) strict local-only / zero-PII safeguards.',
+      'Note: Transparent disclosure is widely accepted in LIS/DH/Social Science venues; biomedical/clinical journals strictly require pre-collection IRB.'
+    ],
+    warnings: [
+      isZh
+        ? '絕對不可倒填日期或宣稱已獲事後回溯核准——國際期刊編輯會直接比對 REC 核准日與資料蒐集日期！'
+        : 'NEVER backdate or claim retroactive approval—journal editors compare REC approval dates against data-collection dates!'
+    ]
+  };
+}
+
+function createDefaultState() {
+  return {
+    lang: 'zh',
+    activeProjectId: 'p_my_study',
+    projects: {
+      p_my_study: {
+        name: '我的研究計畫 (My Research Project)',
+        wizard: { step: 'human', answers: {}, vulnerable: [] },
+        contributors: [],
+        checklist: {}
+      }
+    }
+  };
+}
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return createDefaultState();
+    const parsed = JSON.parse(raw);
+    if (!parsed.projects || !Object.keys(parsed.projects).length) return createDefaultState();
+    if (!parsed.projects[parsed.activeProjectId]) {
+      parsed.activeProjectId = Object.keys(parsed.projects)[0];
+    }
+    if (parsed.lang !== 'zh' && parsed.lang !== 'en') parsed.lang = 'zh';
+    return parsed;
+  } catch (e) {
+    return createDefaultState();
+  }
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  const el = document.getElementById('saveStatus');
+  if (el) el.textContent = I18N[state.lang].savedLocal;
+}
+
+function currentProject() {
+  return state.projects[state.activeProjectId];
+}
+
+function esc(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2300);
+}
+
+function setLang(lang) {
+  state.lang = lang;
+  document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en';
+  saveState();
+  renderAll();
+}
+
+function printPlan() {
+  const t = I18N[state.lang];
+  const dt = new Date().toISOString().slice(0, 10);
+  document.getElementById('printMeta').textContent = t.printMetaFmt(currentProject().name, dt);
+  document.getElementById('printSignoff').innerHTML = t.printSignoffHtml;
+  window.print();
+}
+
+function renderChrome() {
+  const t = I18N[state.lang];
+  document.getElementById('appTitle').textContent = t.title;
+  document.getElementById('appSubtitle').textContent = t.subtitle;
+  document.getElementById('btnPrint').textContent = t.printBtn;
+  document.getElementById('btnExport').textContent = t.exportBtn;
+  document.getElementById('lblProject').textContent = t.activeProject;
+  document.getElementById('btnNewProj').textContent = t.newProj;
+  document.getElementById('btnRenameProj').textContent = t.renameProj;
+  document.getElementById('btnDelProj').textContent = t.delProj;
+  document.getElementById('saveStatus').textContent = t.savedLocal;
+
+  document.getElementById('langZh').classList.toggle('active', state.lang === 'zh');
+  document.getElementById('langEn').classList.toggle('active', state.lang === 'en');
+
+  document.getElementById('tabBtnIrb').textContent = t.tabIrb;
+  document.getElementById('tabBtnAuth').textContent = t.tabAuth;
+  document.getElementById('tabBtnCheck').textContent = t.tabCheck;
+  document.getElementById('tabBtnRef').textContent = t.tabRef;
+
+  document.getElementById('wizHeading').textContent = t.wizHeading;
+  document.getElementById('btnRestartWiz').textContent = t.restartWiz;
+  document.getElementById('treeMapSummary').textContent = t.treeMapSummary;
+  document.getElementById('treeMapPre').textContent = t.treeAscii;
+
+  document.getElementById('authHeading').textContent = t.authHeading;
+  document.getElementById('btnLoadSample').textContent = t.loadSample;
+  document.getElementById('authIntro').textContent = t.authIntro;
+  document.getElementById('newName').placeholder = t.namePlaceholder;
+  document.getElementById('newAffil').placeholder = t.affilPlaceholder;
+  document.getElementById('btnAddPerson').textContent = t.addPerson;
+  document.getElementById('newGroup').innerHTML = GROUPS.map(g =>
+    `<option value="${g.id}">${esc(g[state.lang])}</option>`
+  ).join('');
+  document.getElementById('authTableHead').innerHTML = `
+    <th>${esc(t.thPerson)}</th>
+    <th>${esc(t.thGroup)}</th>
+    <th>${esc(t.thCredit)}</th>
+    <th>${esc(t.thRec)}</th>
+    <th class="del-col"></th>
+  `;
+
+  document.getElementById('checkHeading').textContent = t.checkHeading;
+  document.getElementById('btnResetCheck').textContent = t.resetCheck;
+  document.getElementById('checkHint').textContent = t.checkHint;
+  document.getElementById('footerNote').textContent = t.footerNote;
+  document.getElementById('footerAttr').innerHTML = t.footerAttr;
+  document.getElementById('printSignoff').innerHTML = t.printSignoffHtml;
+}
+
+function renderProjectSelector() {
+  const sel = document.getElementById('projectSelect');
+  sel.innerHTML = Object.entries(state.projects)
+    .map(([id, p]) => `<option value="${esc(id)}" ${id === state.activeProjectId ? 'selected' : ''}>${esc(p.name)}</option>`)
+    .join('');
+}
+
+function switchProject(id) {
+  state.activeProjectId = id;
+  saveState();
+  renderAll();
+}
+
+function addProject() {
+  const t = I18N[state.lang];
+  const name = prompt(t.promptNewProj);
+  if (!name || !name.trim()) return;
+  const id = 'p_' + Date.now();
+  state.projects[id] = {
+    name: name.trim(),
+    wizard: { step: 'human', answers: {}, vulnerable: [] },
+    contributors: [],
+    checklist: {}
+  };
+  state.activeProjectId = id;
+  saveState();
+  renderAll();
+  showToast(t.toastCreated);
+}
+
+function renameProject() {
+  const t = I18N[state.lang];
+  const p = currentProject();
+  const name = prompt(t.promptRename, p.name);
+  if (!name || !name.trim()) return;
+  p.name = name.trim();
+  saveState();
+  renderProjectSelector();
+  showToast(t.toastRenamed);
+}
+
+function deleteProject() {
+  const t = I18N[state.lang];
+  const ids = Object.keys(state.projects);
+  if (ids.length <= 1) { showToast(t.toastKeepOne); return; }
+  const p = currentProject();
+  if (!confirm(t.confirmDelete(p.name))) return;
+  delete state.projects[state.activeProjectId];
+  state.activeProjectId = Object.keys(state.projects)[0];
+  saveState();
+  renderAll();
+  showToast(t.toastDeleted);
+}
+
+function switchTab(tabId) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tabId));
+}
+
+function renderWizard() {
+  const lang = state.lang;
+  const t = I18N[lang];
+  const w = currentProject().wizard;
+  const crumbsEl = document.getElementById('wizardBreadcrumbs');
+  const stageEl = document.getElementById('wizardStage');
+
+  const order = ['human', 'timing', 'domain', 'vulnerable', 'risk', 'parent_rec', 'parent_scope', 'new_analysis', 'data_owner'];
+  const crumbs = [];
+  for (const key of order) {
+    if (key === w.step) break;
+    if (key === 'vulnerable' && w.answers.domain) {
+      const cnt = (w.vulnerable || []).length;
+      const lbl = cnt ? (lang === 'zh' ? `已勾選 ${cnt} 項` : `${cnt} selected`) : (lang === 'zh' ? '無' : 'None');
+      crumbs.push({ key, title: WIZARD_NODES.vulnerable.crumb[lang], val: lbl });
+    } else if (w.answers[key] !== undefined) {
+      const node = WIZARD_NODES[key];
+      const opt = node.options.find(o => o.value === w.answers[key]);
+      const shortVal = opt ? opt[lang][0].split('—')[0].trim() : w.answers[key];
+      crumbs.push({ key, title: node.crumb[lang], val: shortVal });
+    }
+  }
+
+  crumbsEl.innerHTML = crumbs.map(c =>
+    `<span class="crumb" onclick="jumpToStep('${c.key}')">${esc(c.title)}：<strong>${esc(c.val)}</strong></span>`
+  ).join('');
+
+  if (w.step === 'result') {
+    const r = computeResult(w, lang);
+    stageEl.innerHTML = `
+      <div class="result-banner ${r.tone}">
+        <span class="badge badge-${r.tone}">${esc(r.badge)}</span>
+        <h3>${esc(r.title)}</h3>
+        <div class="meta-grid">
+          <div class="meta-box"><div class="k">${esc(t.metaBoard)}</div><div class="v">${esc(r.board)}</div></div>
+          <div class="meta-box"><div class="k">${esc(t.metaTime)}</div><div class="v">${esc(r.timeline)}</div></div>
+          <div class="meta-box"><div class="k">${esc(t.metaCost)}</div><div class="v">${esc(r.cost)}</div></div>
+          <div class="meta-box"><div class="k">${esc(t.metaPi)}</div><div class="v">${esc(r.piRole)}</div></div>
+        </div>
+      </div>
+      ${r.warnings.map(msg => `<div class="alert alert-danger"><strong>⚠️ ${esc(t.importantPrefix)}</strong>${esc(msg)}</div>`).join('')}
+      <h3>${esc(t.recStepsHeading)}</h3>
+      <ul class="clean">${r.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ul>
+      <div style="margin-top:16px;" class="row-actions no-print">
+        <button class="btn" onclick="resetWizard()">${esc(t.runAnotherBtn)}</button>
+        <button class="btn btn-primary" onclick="switchTab('authorship')">${esc(t.nextAuthBtn)}</button>
+      </div>
+    `;
+    return;
+  }
+
+  const node = WIZARD_NODES[w.step];
+  if (node.type === 'vulnerable_check') {
+    const selected = new Set(w.vulnerable || []);
+    stageEl.innerHTML = `
+      <div class="q-title">${esc(node.title[lang])}</div>
+      <div class="q-help">${esc(node.help[lang])}</div>
+      <div class="vuln-grid">
+        ${VULNERABLE_GROUPS.map(g => `
+          <label class="vuln-item">
+            <input type="checkbox" ${selected.has(g.id) ? 'checked' : ''} onchange="toggleVuln('${g.id}', this.checked)">
+            <span>${esc(g[lang])}</span>
+          </label>
+        `).join('')}
+      </div>
+      <div class="row-actions no-print">
+        <button class="btn btn-primary" onclick="submitVulnerable()">${esc(t.continueBtn)}</button>
+        <button class="btn" onclick="clearVulnAndContinue()">${esc(t.noneAboveBtn)}</button>
+      </div>
+    `;
+    return;
+  }
+
+  stageEl.innerHTML = `
+    <div class="q-title">${esc(node.title[lang])}</div>
+    <div class="q-help">${esc(node.help[lang])}</div>
+    <div class="options-grid">
+      ${node.options.map(o => `
+        <button class="opt-card" onclick="pickOption('${w.step}', '${o.value}', '${o.next}')">
+          <span class="opt-label">${esc(o[lang][0])}</span>
+          <span class="opt-desc">${esc(o[lang][1])}</span>
+        </button>
+      `).join('')}
+    </div>
+  `;
+}
+
+function pickOption(step, value, next) {
+  const w = currentProject().wizard;
+  w.answers[step] = value;
+  w.step = next;
+  saveState();
+  renderWizard();
+}
+
+function toggleVuln(id, checked) {
+  const w = currentProject().wizard;
+  const set = new Set(w.vulnerable || []);
+  if (checked) set.add(id); else set.delete(id);
+  w.vulnerable = Array.from(set);
+  saveState();
+}
+
+function submitVulnerable() {
+  const w = currentProject().wizard;
+  w.step = (w.vulnerable && w.vulnerable.length > 0) ? 'result' : 'risk';
+  saveState();
+  renderWizard();
+}
+
+function clearVulnAndContinue() {
+  const w = currentProject().wizard;
+  w.vulnerable = [];
+  w.step = 'risk';
+  saveState();
+  renderWizard();
+}
+
+function jumpToStep(stepKey) {
+  const w = currentProject().wizard;
+  const order = ['human', 'timing', 'domain', 'vulnerable', 'risk', 'parent_rec', 'parent_scope', 'new_analysis', 'data_owner'];
+  const idx = order.indexOf(stepKey);
+  for (let i = idx; i < order.length; i++) {
+    const k = order[i];
+    if (k === 'vulnerable') w.vulnerable = [];
+    else delete w.answers[k];
+  }
+  w.step = stepKey;
+  saveState();
+  renderWizard();
+}
+
+function resetWizard() {
+  currentProject().wizard = { step: 'human', answers: {}, vulnerable: [] };
+  saveState();
+  renderWizard();
+}
+
+function classifyContributor(c, lang) {
+  const roles = c.roles || [];
+  const hasCore = roles.some(r => CREDIT_ROLES.find(cr => cr.id === r && cr.core));
+  if (hasCore) {
+    return {
+      status: 'coauthor',
+      badge: 'badge-teal',
+      text: lang === 'zh' ? '共同作者（須審閱並同意定稿）' : 'Co-Author (must review final draft)'
+    };
+  }
+  if (roles.includes('curation')) {
+    return {
+      status: 'discuss',
+      badge: 'badge-amber',
+      text: lang === 'zh' ? '與合作老師討論（共同作者或致謝）' : 'Discuss w/ Partner PI (Co-Author or Ack.)'
+    };
+  }
+  return {
+    status: 'ack',
+    badge: 'badge-gray',
+    text: lang === 'zh' ? '致謝欄具名感謝（Acknowledgments）' : 'Acknowledgments (by name)'
+  };
+}
+
+function renderAuthorship() {
+  const lang = state.lang;
+  const t = I18N[lang];
+  const list = currentProject().contributors || [];
+  const tbody = document.getElementById('contributorBody');
+  const warnEl = document.getElementById('authorshipWarnings');
+
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px;">${esc(t.emptyTeam)}</td></tr>`;
+    warnEl.innerHTML = '';
+  } else {
+    const warnings = [];
+    const hasMyAdvisor = list.some(c => c.group === 'my_advisor');
+    const hasPartnerPI = list.some(c => c.group === 'partner_pi');
+    const partnerAnalysts = list.filter(c => c.group === 'partner_analyst');
+    const nonCoauthorAnalysts = partnerAnalysts.filter(c => classifyContributor(c, lang).status !== 'coauthor');
+
+    if (hasMyAdvisor && hasPartnerPI) {
+      warnings.push(lang === 'zh'
+        ? '跨領域溝通提醒：名單同時有「本校指導教授」與「跨校合作老師」。寄信確認作者資訊前，務必先附上 1 頁中文摘要＋初稿，並清楚介紹指導教授的實質指導與審稿貢獻，避免對方誤會為無關掛名！'
+        : 'Cross-Disciplinary Alert: Both your Home Advisor and a Partner Lab PI are listed. Send a 1-page summary + draft first and explain your advisor\'s concrete Supervision & Review role before asking for affiliations/grants!');
+    }
+    if (nonCoauthorAnalysts.length) {
+      const names = nonCoauthorAnalysts.map(x => x.name).join('、');
+      warnings.push(lang === 'zh'
+        ? `貢獻遺漏檢查：${names} 標記為合作團隊分析／編碼主力，但尚未勾選核心 CRediT 貢獻——請確認論文評測是否用到對方建立的分析架構或黃金標準！`
+        : `Credit Check: ${names} is listed as a Partner Lab Analyst/Coder without core CRediT roles toggled—verify whether their analytical framework or gold standard is used in your evaluation!`);
+    }
+    if (hasPartnerPI && list.some(c => c.group === 'field_assistant')) {
+      warnings.push(lang === 'zh'
+        ? '團隊公平性建議：主動請合作老師建議田野／校對助理中誰適合列為共同作者、誰放致謝欄。對中間作者慷慨不會影響你的第一作者畢業資格，卻能讓跨校合作走得長遠。'
+        : 'Team Fairness Tip: Invite the Partner PI to advise who from their fieldwork/curation team belongs as middle co-author vs. Acknowledgments—generosity on middle slots protects the collaboration and never hurts your 1st-author graduation credit.');
+    }
+
+    warnEl.innerHTML = warnings.map(w => `<div class="alert alert-warn"><strong>⚠️</strong> ${esc(w)}</div>`).join('');
+
+    tbody.innerHTML = list.map(c => {
+      const rec = classifyContributor(c, lang);
+      const grp = GROUPS.find(g => g.id === c.group);
+      const chips = CREDIT_ROLES.map(r => {
+        const on = (c.roles || []).includes(r.id);
+        return `<span class="chip ${on ? 'on' : ''}" onclick="toggleRole('${c.id}', '${r.id}')">${esc(r[lang])}</span>`;
+      }).join('');
+      return `
+        <tr>
+          <td><strong>${esc(c.name)}</strong><div style="font-size:12px;color:var(--muted);">${esc(c.affil || '—')}</div></td>
+          <td><span style="font-size:12px;color:var(--muted);">${esc(grp ? grp[lang] : c.group)}</span></td>
+          <td><div class="credit-chips">${chips}</div></td>
+          <td><span class="badge ${rec.badge}">${esc(rec.text)}</span></td>
+          <td class="del-col"><button class="btn btn-sm btn-danger" onclick="removeContributor('${c.id}')">×</button></td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  const outreachEl = document.getElementById('outreachCard');
+  if (lang === 'zh') {
+    outreachEl.innerHTML = `
+      <h2>跨實驗室溝通標準順序（避免誤會 4 步驟）</h2>
+      <ol style="padding-left:20px;margin:6px 0 14px;font-size:13.5px;">
+        <li style="margin-bottom:6px;"><strong>先對內對齊：</strong>先和「自己的指導教授」確認畢業期刊門檻與初步作者順序。</li>
+        <li style="margin-bottom:6px;"><strong>先給脈絡，再要資料：</strong>寄給合作老師 <strong>1 頁中文摘要＋完整初稿</strong>，主動說明這篇論文的定位（例如工程／方法 vs. 社科內容）、介紹對方沒見過的指導教授角色，並邀請對方對其團隊掛名給建議。</li>
+        <li style="margin-bottom:6px;"><strong>行政問題分開問：</strong>先問簡單是非題（<em>「母計畫目前是否已有 REC 編號？」</em>），絕不把「國科會計畫編號」與「REC 計畫主持人」混在同一段卻不加註釋。</li>
+        <li><strong>全員書面確認定稿：</strong>投稿前務必取得每位共同作者的明確回覆（「同意投稿」），並核對英文姓名、單位、ORCID 與計畫編號。</li>
+      </ol>
+      <h3>防誤會必備註記（寫信問 IRB／REC 時直接複製貼上）</h3>
+      <div class="snippet-box" id="disambigSnippet">（註：信中提及之「計畫主持人／共同主持人」僅為研究倫理審查委員會［REC／IRB］申請表單上之法定申請人欄位名稱，完全不涉及或更動國科會計畫之主持團隊與計畫序號。）</div>
+      <div style="margin-top:8px;">
+        <button class="btn btn-sm" onclick="copyText('disambigSnippet')">一鍵複製防誤會註記</button>
+      </div>
+    `;
+  } else {
+    outreachEl.innerHTML = `
+      <h2>Safe Cross-Lab Outreach Sequence (4 Steps)</h2>
+      <ol style="padding-left:20px;margin:6px 0 14px;font-size:13.5px;">
+        <li style="margin-bottom:6px;"><strong>Sync internally first:</strong> Confirm graduation journal tier + draft author order with <em>your own advisor</em>.</li>
+        <li style="margin-bottom:6px;"><strong>Share context before asking favors:</strong> Send the partner PI a <strong>1-page summary (in their language) + full draft</strong>, introduce any co-author they haven't met (and their concrete role), and invite input on their team's credit.</li>
+        <li style="margin-bottom:6px;"><strong>Separate admin asks:</strong> Ask the simple Yes/No gate first (<em>"Does a parent REC # exist?"</em>) and explicitly separate REC form roles from NSTC funding grants.</li>
+        <li><strong>Lock written sign-off:</strong> Collect explicit written <strong>"OK to submit"</strong> + exact English names, affiliations, ORCIDs, and grant numbers from <em>every</em> co-author.</li>
+      </ol>
+      <h3>Copyable Disambiguation Clause (Prevents NSTC vs. REC Confusion)</h3>
+      <div class="snippet-box" id="disambigSnippet">（註：信中提及之「計畫主持人／共同主持人」僅為研究倫理審查委員會［REC／IRB］申請表單上之法定申請人欄位名稱，完全不涉及或更動國科會計畫之主持團隊與計畫序號。）</div>
+      <div style="margin-top:8px;">
+        <button class="btn btn-sm" onclick="copyText('disambigSnippet')">Copy Disambiguation Clause</button>
+      </div>
+    `;
+  }
+}
+
+function addContributor() {
+  const t = I18N[state.lang];
+  const nameEl = document.getElementById('newName');
+  const affilEl = document.getElementById('newAffil');
+  const group = document.getElementById('newGroup').value;
+  const name = nameEl.value.trim();
+  if (!name) { showToast(t.toastNeedName); return; }
+
+  const defaultRoles = {
+    lead: ['concept', 'method', 'software', 'analysis', 'writing'],
+    my_advisor: ['supervision', 'writing'],
+    partner_pi: ['concept', 'supervision', 'writing'],
+    partner_analyst: ['method', 'analysis', 'curation'],
+    field_assistant: ['fieldwork', 'curation']
+  }[group] || [];
+
+  currentProject().contributors.push({
+    id: 'c_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+    name,
+    affil: affilEl.value.trim(),
+    group,
+    roles: defaultRoles
+  });
+  nameEl.value = '';
+  affilEl.value = '';
+  saveState();
+  renderAuthorship();
+}
+
+function toggleRole(cid, roleId) {
+  const c = currentProject().contributors.find(x => x.id === cid);
+  if (!c) return;
+  const set = new Set(c.roles || []);
+  if (set.has(roleId)) set.delete(roleId); else set.add(roleId);
+  c.roles = Array.from(set);
+  saveState();
+  renderAuthorship();
+}
+
+function removeContributor(cid) {
+  const p = currentProject();
+  p.contributors = p.contributors.filter(x => x.id !== cid);
+  saveState();
+  renderAuthorship();
+}
+
+function loadSampleTeam() {
+  const isZh = state.lang === 'zh';
+  currentProject().contributors = [
+    { id: 's1', name: isZh ? '研究生（第一作者）' : 'Graduate Student (1st Author)', affil: isZh ? '甲校（本校）' : 'Home Univ. Lab A', group: 'lead', roles: ['concept', 'method', 'software', 'analysis', 'writing'] },
+    { id: 's2', name: isZh ? '指導教授（甲校）' : 'PhD/MS Advisor (Home Univ.)', affil: isZh ? '甲校（本校）' : 'Home Univ. Lab A', group: 'my_advisor', roles: ['supervision', 'writing'] },
+    { id: 's3', name: isZh ? '合作團隊主持教師（乙校）' : 'Collaborating PI (Partner Univ.)', affil: isZh ? '乙校合作實驗室' : 'Partner Univ. Lab B', group: 'partner_pi', roles: ['concept', 'supervision', 'writing'] },
+    { id: 's4', name: isZh ? '分析架構／標註研究助理' : 'Analytical Framework / Coding Lead', affil: isZh ? '乙校合作實驗室' : 'Partner Univ. Lab B', group: 'partner_analyst', roles: ['method', 'analysis', 'curation'] },
+    { id: 's5', name: isZh ? '田野訪談助理群' : 'Fieldwork / Interview Assistants', affil: isZh ? '乙校合作實驗室' : 'Partner Univ. Lab B', group: 'field_assistant', roles: ['fieldwork', 'curation'] }
+  ];
+  saveState();
+  renderAuthorship();
+  showToast(I18N[state.lang].toastSample);
+}
+
+function renderChecklist() {
+  const lang = state.lang;
+  const t = I18N[lang];
+  const checked = currentProject().checklist || {};
+  const container = document.getElementById('checklistContainer');
+
+  let total = 0, done = 0;
+  container.innerHTML = GATES.map(g => {
+    const gDone = g.tasks.filter(tk => checked[tk.id]).length;
+    total += g.tasks.length;
+    done += gDone;
+    return `
+      <div class="card">
+        <h2>
+          <span>${esc(g[lang])}</span>
+          <span class="badge ${gDone === g.tasks.length ? 'badge-green' : 'badge-gray'}">${gDone} / ${g.tasks.length}</span>
+        </h2>
+        ${g.tasks.map(tk => {
+          const isOn = !!checked[tk.id];
+          return `
+            <div class="task ${isOn ? 'checked' : ''}">
+              <input type="checkbox" id="cb_${tk.id}" ${isOn ? 'checked' : ''} onchange="toggleCheck('${tk.id}', this.checked)">
+              <div style="flex:1;">
+                <label class="task-title" for="cb_${tk.id}">${esc(tk[lang][0])}</label>
+                <div class="task-desc">${esc(tk[lang][1])}</div>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }).join('');
+
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  document.getElementById('checkBar').style.width = pct + '%';
+  document.getElementById('checkCount').textContent = t.completedFmt(done, total, pct);
+}
+
+function toggleCheck(taskId, isChecked) {
+  currentProject().checklist[taskId] = isChecked;
+  saveState();
+  renderChecklist();
+}
+
+function resetChecklist() {
+  const t = I18N[state.lang];
+  if (!confirm(t.confirmResetCheck)) return;
+  currentProject().checklist = {};
+  saveState();
+  renderChecklist();
+  showToast(t.toastResetCheck);
+}
+
+function renderReference() {
+  const el = document.getElementById('tab-reference');
+  if (state.lang === 'zh') {
+    el.innerHTML = `
+      <div class="card">
+        <h2>三頂完全分開的帽子（千萬不要混為一談！）</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>行政層級</th><th>管什麼？</th><th>誰擔任負責人？</th><th>學生可以當負責人嗎？</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. 經費補助計畫</strong><br><span style="color:var(--muted);font-size:12px;">國科會 NSTC／教育部／產學</span></td>
+                <td>經費核銷、計畫編號、結案報告</td>
+                <td>計畫總主持人／子計畫共同主持人（依計畫序號鎖定）</td>
+                <td>不可以（除大專生計畫外）</td>
+              </tr>
+              <tr>
+                <td><strong>2. 研究倫理審查</strong><br><span style="color:var(--muted);font-size:12px;">IRB／REC 審查案</span></td>
+                <td>保護研究參與者權益與隱私安全</td>
+                <td><strong>REC 計畫主持人（PI）</strong>（須為專任教師，負法定責任）</td>
+                <td><strong>不可以</strong> — 學生須列為指導教授名下之研究人員／共同主持人</td>
+              </tr>
+              <tr>
+                <td><strong>3. 論文作者群</strong><br><span style="color:var(--muted);font-size:12px;">CRediT／ICMJE 學術掛名</span></td>
+                <td>單篇論文之學術貢獻與文責</td>
+                <td>第一作者／共同作者／通訊作者</td>
+                <td><strong>可以</strong>（擔任第一作者或通訊作者）</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>研究生最常踩的 4 大迷思（學生 FAQ）</h2>
+        <div class="faq-grid">
+          <div class="faq-card">
+            <div class="q">Q1：我可以自己當「計畫主持人」去申請 REC／IRB 嗎？</div>
+            <div class="a">不行！臺灣各校 REC／IRB 規定，在學學生（含碩博士生）皆不可擔任倫理審查計畫主持人，必須由<strong>指導教授</strong>出面擔任計畫主持人，學生列為研究人員。</div>
+          </div>
+          <div class="faq-card">
+            <div class="q">Q2：我的問卷／訪談已經做完了，期刊要 IRB 編號可以補辦嗎？</div>
+            <div class="a">不行！研究倫理審查採<strong>「未跑先審」</strong>，無法事後回溯核准。務必在開案收資料前 2–3 個月就先送件！</div>
+          </div>
+          <div class="faq-card">
+            <div class="q">Q3：我的研究風險很低符合「免審」，是不是就不用送件？</div>
+            <div class="a">錯！「免除審查」仍須正式送交委員會初判，拿到官方<strong>「免審證明」</strong>才算數，絕不能自己口頭認定免審。</div>
+          </div>
+          <div class="faq-card">
+            <div class="q">Q4：我們學校沒有自己的 REC 怎麼辦？</div>
+            <div class="a">多數未設獨立 REC 的大學都有加入區域聯盟（例如<strong>北區聯盟 → 臺大 NTU-REC</strong>、<strong>臺師大 NTNU-REC</strong>、中區／南區聯盟），請至本校研發處網站查詢所屬聯盟即可送審！</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>臺灣研究倫理三級審查速查表（衛署醫字第 1010265075 號）</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>審查層級</th><th>適用範圍</th><th>參考時程與費用（以臺大 REC 為例）</th><th>通過後義務</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="badge badge-green">免除審查（免審）</span></td>
+                <td>公開／完全去連結資料、常規教學評量或最低風險研究，且<strong>完全不含易受傷害族群</strong>。<em>仍須送件拿證明！</em></td>
+                <td>約 2–4 週<br>約 NT$4,500</td>
+                <td>免持續審查與結案（無重大變更時）</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-amber">簡易審查</span></td>
+                <td>微小風險（不高於日常生活）：一般訪談、問卷、非侵入性錄音錄影、具名使用者測試。</td>
+                <td>約 1.5–2.5 個月（含排隊與補件）<br>約 NT$13,500–14,500</td>
+                <td>每年持續審查＋變更申請＋結案報告</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-red">一般審查</span></td>
+                <td>高於微小風險、敏感隱私、臨床介入，或涉及<strong>易受傷害族群</strong>（未成年、原住民*、孕婦、收容人、身心障礙、自己學生）。</td>
+                <td>約 2.5–4+ 個月<br>約 NT$18,000–20,000</td>
+                <td>開大會審議＋嚴格年度追蹤與結案</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="alert alert-info" style="margin-top:12px;">
+          <strong>常用官方入口：</strong>
+          <a href="https://ethics.moe.edu.tw/" target="_blank">臺灣學術倫理教育資源中心（6 小時課程）↗</a> ·
+          <a href="https://ord.ntu.edu.tw/w/ordntu/Ethics" target="_blank">臺大研究倫理中心 NTU-REC（北區聯盟）↗</a> ·
+          <a href="https://www.rec.ntnu.edu.tw/" target="_blank">臺師大研究倫理中心 NTNU-REC ↗</a> ·
+          <a href="https://rec.chass.ncku.edu.tw/" target="_blank">成大研究倫理中心 NCKU-REC ↗</a> ·
+          <a href="https://credit.niso.org/" target="_blank">CRediT 作者貢獻標準 ↗</a>
+        </div>
+      </div>
+    `;
+  } else {
+    el.innerHTML = `
+      <div class="card">
+        <h2>The 3 Completely Separate "Hats" (Never Mix Them!)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Layer</th><th>What It Governs</th><th>Who Leads It</th><th>Can Students Lead?</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. Funding Grant</strong><br><span style="color:var(--muted);font-size:12px;">NSTC / MOE / Industry</span></td>
+                <td>Budget, grant ID, grant reporting</td>
+                <td>Grant PI / Sub-project Co-PI (locked by grant ID)</td>
+                <td>No (except student stipends)</td>
+              </tr>
+              <tr>
+                <td><strong>2. Ethics Protocol</strong><br><span style="color:var(--muted);font-size:12px;">IRB / REC Application</span></td>
+                <td>Legal &amp; ethical protection of human subjects</td>
+                <td><strong>REC/IRB PI</strong> (full-time faculty holding legal responsibility)</td>
+                <td><strong>No</strong> — students list as Research Personnel under faculty PI</td>
+              </tr>
+              <tr>
+                <td><strong>3. Paper Authorship</strong><br><span style="color:var(--muted);font-size:12px;">CRediT / ICMJE</span></td>
+                <td>Intellectual credit &amp; accountability for a specific paper</td>
+                <td>First / Co-authors / Corresponding Author</td>
+                <td><strong>Yes</strong> (First / Corresponding)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Top 4 Myths That Trip Up Students (Student FAQ)</h2>
+        <div class="faq-grid">
+          <div class="faq-card">
+            <div class="q">Q1: Can I file as the REC/IRB "Principal Investigator (PI)" myself?</div>
+            <div class="a">No. In Taiwan, BS/MS/PhD students cannot serve as legal REC/IRB PI. Your <strong>faculty advisor</strong> must be listed as REC PI, and you are listed as Research Personnel.</div>
+          </div>
+          <div class="faq-card">
+            <div class="q">Q2: My interviews/surveys are already done—can I apply for IRB retroactively?</div>
+            <div class="a">No. Ethics review is strictly <strong>prospective</strong> (未跑先審). Always apply 2–3 months <em>before</em> recruiting or collecting data!</div>
+          </div>
+          <div class="faq-card">
+            <div class="q">Q3: My study is low-risk / "Exempt"—does that mean I skip filing?</div>
+            <div class="a">No! "Exempt" (免審) still requires submitting an application so the committee can issue an official <strong>Exemption Certificate (免審證明)</strong>.</div>
+          </div>
+          <div class="faq-card">
+            <div class="q">Q4: What if my university doesn't have its own behavioral REC?</div>
+            <div class="a">Most Taiwan universities belong to a regional alliance (e.g., Northern Alliance → <strong>NTU-REC</strong> or <strong>NTNU-REC</strong>; Central/Southern Alliances). Check your university's Office of R&amp;D website.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Taiwan IRB / REC 3-Tier Quick Comparison (MOHW 衛署醫字第1010265075號)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Review Tier</th><th>Eligible Scope</th><th>Timeline &amp; Fee (NTU-REC ref.)</th><th>Post-Approval Duties</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="badge badge-green">Exempt (免除審查)</span></td>
+                <td>Public/de-identified data, classroom eval, or lowest-risk studies — <strong>ZERO vulnerable groups</strong>. <em>Still must file for 免審證明!</em></td>
+                <td>~2–4 weeks<br>~NT$4,500</td>
+                <td>None (unless major scope change)</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-amber">Expedited (簡易審查)</span></td>
+                <td>Minimal risk (≤ daily life): ordinary interviews, surveys, non-invasive recordings, identifiable UX/AI tests.</td>
+                <td>~1.5–2.5 months<br>~NT$13,500–14,500</td>
+                <td>Annual Continuing Review + Amendments + Closure Report</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-red">Full Board (一般審查)</span></td>
+                <td>&gt; Minimal risk, sensitive topics, clinical/invasive studies, or <strong>vulnerable groups</strong> (minors, Indigenous*, pregnant, inmates, disabilities, own students).</td>
+                <td>~2.5–4+ months<br>~NT$18,000–20,000</td>
+                <td>Full board vote + strict annual &amp; closure reporting</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="alert alert-info" style="margin-top:12px;">
+          <strong>Official Portals:</strong>
+          <a href="https://ethics.moe.edu.tw/" target="_blank">Taiwan Research Ethics Education Center (6-hr cert) ↗</a> ·
+          <a href="https://ord.ntu.edu.tw/w/ordntu/Ethics" target="_blank">NTU-REC (Northern Alliance) ↗</a> ·
+          <a href="https://www.rec.ntnu.edu.tw/" target="_blank">NTNU-REC ↗</a> ·
+          <a href="https://rec.chass.ncku.edu.tw/" target="_blank">NCKU-REC ↗</a> ·
+          <a href="https://credit.niso.org/" target="_blank">CRediT Taxonomy ↗</a>
+        </div>
+      </div>
+    `;
+  }
+}
+
+function copyText(elId) {
+  const text = document.getElementById(elId).textContent;
+  navigator.clipboard.writeText(text).then(() => showToast(I18N[state.lang].toastCopied));
+}
+
+function exportSummary() {
+  const lang = state.lang;
+  const isZh = lang === 'zh';
+  const t = I18N[lang];
+  const p = currentProject();
+  const lines = [isZh ? `# 研究倫理與投稿規劃摘要 — ${p.name}` : `# Research Ethics & Submission Plan — ${p.name}`, ''];
+
+  lines.push(isZh ? '## 1. IRB／REC 送審途徑' : '## 1. IRB / REC Pathway');
+  if (p.wizard.step === 'result') {
+    const r = computeResult(p.wizard, lang);
+    lines.push(`- **${isZh ? '判定結果' : 'Determination'}：** ${r.badge} — ${r.title}`);
+    lines.push(`- **${t.metaBoard}：** ${r.board}`);
+    lines.push(`- **${t.metaTime} / ${t.metaCost}：** ${r.timeline} | ${r.cost}`);
+    lines.push(`- **${t.metaPi}：** ${r.piRole}`);
+    lines.push(`- **${t.recStepsHeading}：**`);
+    r.steps.forEach(s => lines.push(`  - ${s}`));
+  } else {
+    lines.push(isZh ? '- *（尚未完成決策樹作答）*' : '- *(IRB / REC Decision Tree not completed yet)*');
+  }
+
+  lines.push('', isZh ? '## 2. 貢獻者與 CRediT 論文掛名' : '## 2. Contributors & CRediT Authorship');
+  if (p.contributors && p.contributors.length) {
+    lines.push(isZh ? '| 成員 | 單位 | CRediT 貢獻 | 掛名建議 |' : '| Name | Affiliation | CRediT Roles | Recommendation |');
+    lines.push('|---|---|---|---|');
+    p.contributors.forEach(c => {
+      const rec = classifyContributor(c, lang);
+      const roleLabels = (c.roles || []).map(id => (CREDIT_ROLES.find(r => r.id === id) || {})[lang] || id).join(', ');
+      lines.push(`| ${c.name} | ${c.affil || '—'} | ${roleLabels || '—'} | ${rec.text} |`);
+    });
+  } else {
+    lines.push(isZh ? '- *（尚未新增成員）*' : '- *(No contributors listed yet)*');
+  }
+
+  lines.push('', isZh ? '## 3. 投稿前五關檢核表' : '## 3. 5-Gate Submission Checklist');
+  GATES.forEach(g => {
+    lines.push(`### ${g[lang]}`);
+    g.tasks.forEach(tk => {
+      const mark = p.checklist[tk.id] ? 'x' : ' ';
+      lines.push(`- [${mark}] ${tk[lang][0]}`);
+    });
+  });
+
+  const md = lines.join('\n');
+  navigator.clipboard.writeText(md).then(() => {
+    showToast(t.toastExported);
+  }).catch(() => {
+    const blob = new Blob([md], { type: 'text/markdown' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = p.name.replace(/[^\w\u4e00-\u9fff-]+/g, '_') + '_plan.md';
+    a.click();
+    showToast(t.toastDownloaded);
+  });
+}
+
+function renderAll() {
+  renderChrome();
+  renderProjectSelector();
+  renderWizard();
+  renderAuthorship();
+  renderChecklist();
+  renderReference();
+}
+
+renderAll();
+</script>
+</body>
+</html>
